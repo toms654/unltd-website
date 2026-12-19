@@ -188,10 +188,11 @@ function measure() {
   layoutPart();
 }
 
-/* ---------- background part: a planetary gear set, printed in place ---------- */
-// A ring with inner teeth, three planet gears and a sun gear whose shaft rises above the rest. The part is a stack of
-// flat slices, and the teeth are helical: each slice is the one below it with every gear turned a little. So the gears
-// on top run while the page scrolls, and what is being printed can be read from the first layer on.
+/* ---------- background part: an organic drone frame, printed in place ---------- */
+// A quadcopter frame in the style of generative design: four motor mounts, bone-like struts that rise towards a
+// centre ring, lens-shaped openings. The model is a set of rounded struts and discs blended into one height map.
+// A layer is the outline of that map at one height, traced on a grid. So the low mounts finish first and the print
+// draws in towards the centre while the page scrolls.
 // Nothing is redrawn that has not changed:
 //   cache  = all layers printed so far, lit from the upper left, with checkpoints behind it so scrolling back up is cheap too
 //   stage  = plate + outline of the finished part + cache + the glow of the newest layers, redrawn only when a layer is added or removed
@@ -200,67 +201,157 @@ const cv = $('part'), ctx = cv.getContext('2d');
 const mk = () => { const c = D.createElement('canvas'); return [c, c.getContext('2d')]; };
 const [plateC, pctx] = mk(), [ghostC, gctx] = mk(), [cache, cctx] = mk(), [stageC, sctx] = mk();
 const small = matchMedia('(max-width: 860px)').matches;
-const L = small ? 130 : 190;      // printed layers
-const HOT = 8, INTRO = 0.13, STEP = 12, ANCHOR = small ? 32 : 48;
+const L = small ? 100 : 140;      // printed layers
+const HOT = 6, INTRO = 0.13, STEP = 10, ANCHOR = small ? 25 : 35;
 const mark = () => { const [c, x] = mk(); return { c, x, at: -1 }; };
 const marks = [mark(), mark()];                                             // checkpoints of the cache just behind the print
 const anchors = Array.from({ length: Math.floor((L - 1) / ANCHOR) }, mark);  // and fixed ones further back
 $('layerAll').textContent = L;
 D.querySelectorAll('.ro-all').forEach(el => { el.textContent = L; });
 
-const TAU = Math.PI * 2, TILT = 0.5, PAD = 26, PLATE = 1.13;
-const sstep = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
-// every size below is in part radii
-const NS = 9, NP = 12, NR = 33;                                // teeth on the sun, on a planet and inside the ring (ring = sun + 2 x planet)
-const RR = 0.68, MOD = 2 * RR / NR;                            // pitch radius of the ring, and the size of one tooth
-const RS = MOD * NS / 2, RP = MOD * NP / 2, ORBIT = RS + RP;   // pitch radii of sun and planet, and how far out the planets sit
-const WALL = 0.86, SHAFT = 0.13, BORE = 0.085;                 // outside of the ring, the sun's shaft, the hex bore through it
-const K_LUG = Math.round(0.11 * L), K_RING = Math.round(0.5 * L), K_SUN = Math.round(0.86 * L);   // layers where the lugs, the ring with its planets, and the sun's teeth end
-const TWIST = 1.6;                                             // how far the sun turns between the first layer and the last
-const PLANETS = [0, 1, 2].map(i => { const a = TAU / 4 + i * TAU / 3; return { a, x: Math.cos(a) * ORBIT, y: Math.sin(a) * ORBIT }; });   // one in front, two behind
-const TOOTH = [-0.11, 1, 0.11, 1, 0.36, -1.15, 0.64, -1.15];   // one tooth as four corners: place across the pitch, height in tooth sizes
-const flip = p => { const n = p.length, q = new Float32Array(n); for (let i = 0; i < n; i += 2) { q[i] = p[n - 2 - i]; q[i + 1] = p[n - 1 - i]; } return q; };
-// Outlines are lists of x,y. Bodies run anticlockwise and holes clockwise, so the solid is always on the same side of the line.
-function gear(x0, y0, pitch, n, phase, inner) {
-  const p = new Float32Array(n * 8);
-  for (let t = 0, o = 0; t < n; t++) for (let c = 0; c < 8; c += 2, o += 2) {
-    const a = phase + (t + TOOTH[c]) / n * TAU, r = pitch + (inner ? -MOD : MOD) * TOOTH[c + 1];
-    p[o] = x0 + Math.cos(a) * r; p[o + 1] = y0 + Math.sin(a) * r;
+const TAU = Math.PI * 2, TILT = 0.55, PAD = 26, PLATE = 1.13;
+const ZS = 0.15;                                               // height of the finished part on screen, in part radii
+// The model. Sizes are in part radii, heights run from 0 to 1.
+const GN = small ? 150 : 210, GX = 1.12, GS = 2 * GX / (GN - 1);     // grid: points per side, half its width, spacing
+const SOFT = 0.016;                                            // how far struts melt into each other where they meet
+const fS = new Float64Array(GN * GN), fH = new Float64Array(GN * GN), fE = new Float64Array(GN * GN);
+const fD = new Float32Array(GN * GN), fHole = new Float32Array(GN * GN).fill(1);
+const ROT = 0.3, rc = Math.cos(ROT), rs = Math.sin(ROT);       // the frame is turned a little towards the viewer
+const turn = (x, y) => [x * rc - y * rs, x * rs + y * rc];
+const node = v => clamp(Math.round((v + GX) / GS), 0, GN - 1);
+// one strut from a to b; radius r, height h and how far its edge is rounded e change along it
+const tV = new Float32Array(GN * GN).fill(-9), tH = new Float32Array(GN * GN), tE = new Float32Array(GN * GN), hit = [];
+function strut(ax, ay, bx, by, r0, r1, h0, h1, e0, e1, open) {
+  [ax, ay] = turn(ax, ay); [bx, by] = turn(bx, by);
+  const m = Math.max(r0, r1) + 4 * SOFT, dx = bx - ax, dy = by - ay, ll = dx * dx + dy * dy || 1e-9;
+  const i0 = node(Math.min(ax, bx) - m), i1 = node(Math.max(ax, bx) + m), j0 = node(Math.min(ay, by) - m), j1 = node(Math.max(ay, by) + m);
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const x = i * GS - GX - ax, y = j * GS - GX - ay, t = clamp((x * dx + y * dy) / ll);
+    const v = (r0 + (r1 - r0) * t - Math.hypot(x - dx * t, y - dy * t)) / SOFT;
+    const n = j * GN + i;
+    if (v < -4 || v <= tV[n]) continue;
+    if (tV[n] === -9) hit.push(n);
+    tV[n] = v; tH[n] = h0 + (h1 - h0) * t; tE[n] = e0 + (e1 - e0) * t;
   }
-  return inner ? flip(p) : p;
+  if (!open) done();
 }
-function circle(x0, y0, r, n, phase, hole) {
-  const p = new Float32Array(n * 2);
-  for (let i = 0; i < n; i++) { const a = phase + i / n * TAU; p[2 * i] = x0 + Math.cos(a) * r; p[2 * i + 1] = y0 + Math.sin(a) * r; }
-  return hole ? flip(p) : p;
+// the pieces of one bone do not add up; different bones and discs melt together
+function done() {
+  for (const n of hit) { const w = Math.exp(tV[n]); fS[n] += w; fH[n] += w * tH[n]; fE[n] += w * tE[n]; tV[n] = -9; }
+  hit.length = 0;
 }
-const NH = small ? 96 : 144;                                    // points around the outside of the ring
-const hc = new Float32Array(NH), hs = new Float32Array(NH), lug = new Float32Array(NH);
-for (let i = 0; i < NH; i++) { const a = i / NH * TAU; hc[i] = Math.cos(a); hs[i] = Math.sin(a); lug[i] = 0.14 * sstep(0.1, 0.8, Math.cos(6 * a)); }
-const BOLTS = [0, 1, 2, 3, 4, 5].map(i => circle(Math.cos(i * TAU / 6) * 0.93, Math.sin(i * TAU / 6) * 0.93, 0.034, small ? 10 : 12, 0, true));
-const BORES = PLANETS.map(p => circle(p.x, p.y, 0.085, small ? 10 : 14, 0, true));
+const disc = (x, y, r, h, e) => strut(x, y, x, y, r, r, h, h, e, e);
+// a curved strut: from a to b, bent towards c
+function bone(a, c, b, r0, r1, h0, h1, lift) {
+  const n = 12, at = t => [(1 - t) * (1 - t) * a[0] + 2 * t * (1 - t) * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * t * (1 - t) * c[1] + t * t * b[1]];
+  const rr = t => r0 + (r1 - r0) * t, hh = t => h0 + (h1 - h0) * t + (lift || 0) * 4 * t * (1 - t);
+  for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, p = at(t0), q = at(t1); strut(p[0], p[1], q[0], q[1], rr(t0), rr(t1), hh(t0), hh(t1), rr(t0) * 0.5, rr(t1) * 0.5, true); }
+  done();
+  return at;
+}
+function hole(x, y, r) {
+  [x, y] = turn(x, y);
+  for (let j = node(y - r - 0.04); j <= node(y + r + 0.04); j++) for (let i = node(x - r - 0.04); i <= node(x + r + 0.04); i++) {
+    const n = j * GN + i; fHole[n] = Math.min(fHole[n], Math.hypot(i * GS - GX - x, j * GS - GX - y) - r);
+  }
+}
+const PX = 0.78, PY = 0.56, BX = 0.2;                           // a motor mount, and a corner of the centre ring
+const H_PAD = 0.24;
+for (const sx of [-1, 1]) {
+  for (const sy of [-1, 1]) {
+    const P = [PX * sx, PY * sy];
+    disc(P[0], P[1], 0.125, H_PAD, 0.022);                                           // motor mount
+    hole(P[0], P[1], 0.042);
+    for (let q = 0; q < 4; q++) hole(P[0] + Math.cos(q * TAU / 4 + 0.785) * 0.083, P[1] + Math.sin(q * TAU / 4 + 0.785) * 0.083, 0.016);
+    disc(BX * sx, BX * sy, 0.062, 1, 0.02);                                          // post of the centre ring
+    hole(BX * sx, BX * sy, 0.022);
+    // an arm: two bones with a lens between them, and a brace across
+    const b1 = bone([0.25 * sx, 0.15 * sy], [0.56 * sx, 0.21 * sy], P, 0.03, 0.036, 0.82, 0.3, 0.06);
+    const b2 = bone([0.15 * sx, 0.25 * sy], [0.41 * sx, 0.5 * sy], P, 0.03, 0.036, 0.82, 0.3, 0.06);
+    const m1 = b1(0.45), m2 = b2(0.45);
+    strut(m1[0], m1[1], m2[0], m2[1], 0.021, 0.021, 0.5, 0.5, 0.011, 0.011);
+  }
+  // the rim between two mounts curves inwards; a rib ties it to the centre ring
+  bone([PX * sx, -PY], [0.4 * sx, 0], [PX * sx, PY], 0.031, 0.031, 0.3, 0.3, 0.12);
+  bone([-PX, PY * sx], [0, 0.27 * sx], [PX, PY * sx], 0.031, 0.031, 0.3, 0.3, 0.12);
+  strut(0.59 * sx, 0, 0.25 * sx, 0, 0.026, 0.028, 0.42, 0.86, 0.013, 0.014);
+  strut(0, 0.415 * sx, 0, 0.25 * sx, 0.026, 0.028, 0.42, 0.86, 0.013, 0.014);
+  bone([BX * sx, -BX], [0.262 * sx, 0], [BX * sx, BX], 0.031, 0.031, 0.88, 0.88);    // centre ring
+  bone([-BX, BX * sx], [0, 0.262 * sx], [BX, BX * sx], 0.031, 0.031, 0.88, 0.88);
+}
+for (let n = 0; n < GN * GN; n++) {
+  const s = fS[n], i = n % GN, j = (n - i) / GN;
+  if (!s || !i || !j || i === GN - 1 || j === GN - 1) { fD[n] = -1; fH[n] = 1; continue; }
+  fD[n] = SOFT * Math.log(s); fH[n] /= s; fE[n] /= s;
+}
 
-// the outlines of layer k; the first one is the path the nozzle is shown on
+// the outlines of layer k: solid parts first, the largest leading (the nozzle is shown on that one), then the holes
+const phi = new Float32Array(GN * GN), nxt = new Int32Array(2 * GN * GN), vx = new Float32Array(2 * GN * GN), vy = new Float32Array(2 * GN * GN);
+const WALLF = 0.4;                                             // the lower part of every strut is a straight wall, above it the top is rounded
 function slice(k) {
-  const turn = TWIST * k / L;
-  const sun = k < K_SUN ? gear(0, 0, RS, NS, turn, false) : circle(0, 0, SHAFT - 0.01 * clamp((k - (L - 3)) / 2), 28, 0, false);
-  const hex = circle(0, 0, BORE, 6, turn, true);
-  if (k >= K_RING) return [sun, hex];
-  const house = new Float32Array(NH * 2);
-  const groove = k > 0.72 * K_RING && k < 0.79 * K_RING ? 0.012 : 0, lip = 0.012 * clamp((k - (K_RING - 4)) / 3);
-  for (let i = 0; i < NH; i++) { const r = WALL + (k < K_LUG ? lug[i] : 0) - groove - lip; house[2 * i] = hc[i] * r; house[2 * i + 1] = hs[i] * r; }
-  const cs = [house];
-  if (k < K_LUG) cs.push(...BOLTS);
-  let ringTurn = 0;
-  PLANETS.forEach((p, i) => {
-    const ph = p.a + Math.PI - Math.PI / NP + (p.a - turn) * NS / NP;     // a planet's tooth sits in the sun's gap
-    if (!i) ringTurn = p.a - Math.PI / NR - (p.a - ph) * NP / NR;         // and in the ring's
-    cs.push(gear(p.x, p.y, RP, NP, ph, false), BORES[i]);
-  });
-  cs.push(gear(0, 0, RR, NR, ringTurn, true), sun, hex);
-  return cs;
+  const z = (k + 0.5) / L * 0.985;
+  for (let n = 0; n < GN * GN; n++) {
+    const d = fD[n];
+    if (d < -0.5) { phi[n] = -1; continue; }
+    const h = fH[n], q = z / h, u = (q - WALLF) / (1 - WALLF);
+    const t = q <= WALLF ? 0 : q >= 1 ? 1 : 1 - Math.sqrt(1 - u * u);
+    phi[n] = Math.min(d - fE[n] * t, (h - z) * 1.2, fHole[n]);
+  }
+  nxt.fill(-1);
+  const starts = [];
+  // a point where the outline crosses the grid line from node a to node b
+  const cut = (a, b, id) => { const t = phi[a] / (phi[a] - phi[b]); vx[id] = (a % GN + (b - a === 1 ? t : 0)) * GS - GX; vy[id] = (((a / GN) | 0) + (b - a === 1 ? 0 : t)) * GS - GX; return id; };
+  for (let j = 0; j < GN - 1; j++) for (let i = 0; i < GN - 1; i++) {
+    const a = j * GN + i, b = a + 1, c = a + GN + 1, d = a + GN;
+    const m = (phi[a] > 0) | (phi[b] > 0) << 1 | (phi[c] > 0) << 2 | (phi[d] > 0) << 3;
+    if (!m || m === 15) continue;
+    const S = 2 * a, E = 2 * b + 1, N = 2 * d, W = 2 * a + 1;                       // the four sides of the cell (y grows towards the viewer)
+    const link = (from, to) => { nxt[from] = to; starts.push(from); };
+    // the solid lies to the left of the way the outline runs
+    switch (m) {
+      case 1: link(cut(a, b, S), cut(a, d, W)); break;
+      case 2: link(cut(b, c, E), cut(a, b, S)); break;
+      case 4: link(cut(d, c, N), cut(b, c, E)); break;
+      case 8: link(cut(a, d, W), cut(d, c, N)); break;
+      case 3: link(cut(b, c, E), cut(a, d, W)); break;
+      case 6: link(cut(d, c, N), cut(a, b, S)); break;
+      case 12: link(cut(a, d, W), cut(b, c, E)); break;
+      case 9: link(cut(a, b, S), cut(d, c, N)); break;
+      case 14: link(cut(a, d, W), cut(a, b, S)); break;
+      case 13: link(cut(a, b, S), cut(b, c, E)); break;
+      case 11: link(cut(b, c, E), cut(d, c, N)); break;
+      case 7: link(cut(d, c, N), cut(a, d, W)); break;
+      case 5: link(cut(a, b, S), cut(a, d, W)); link(cut(d, c, N), cut(b, c, E)); break;
+      default: link(cut(b, c, E), cut(a, b, S)); link(cut(a, d, W), cut(d, c, N));
+    }
+  }
+  const out = [], TOL = small ? 0.0022 : 0.0016;
+  for (const s of starts) {
+    if (nxt[s] < 0) continue;
+    const raw = [];
+    for (let e = s; e >= 0 && nxt[e] >= 0;) { raw.push(vx[e], vy[e]); const f = nxt[e]; nxt[e] = -1; e = f; }
+    const n = raw.length >> 1;
+    if (n < 4) continue;
+    // drop points that sit on the line between their neighbours
+    const p = [raw[0], raw[1]];
+    for (let i = 1; i < n; i++) {
+      const ax = p[p.length - 2], ay = p[p.length - 1], j = (i + 1) % n, bx = raw[2 * j] - ax, by = raw[2 * j + 1] - ay, len = Math.hypot(bx, by);
+      if (len > 0.07 || Math.abs((raw[2 * i] - ax) * by - (raw[2 * i + 1] - ay) * bx) > TOL * len) p.push(raw[2 * i], raw[2 * i + 1]);
+    }
+    const m = p.length >> 1;
+    if (m < 3) continue;
+    let area = 0;
+    for (let i = 0; i < m; i++) { const j = (i + 1) % m; area += p[2 * i] * p[2 * j + 1] - p[2 * j] * p[2 * i + 1]; }
+    area /= 2;
+    if (Math.abs(area) > 3e-5) out.push({ p: new Float32Array(p), area });
+  }
+  out.sort((a, b) => (b.area > 0) - (a.area > 0) || Math.abs(b.area) - Math.abs(a.area));
+  return { cs: out.map(o => o.p), deep: out.map(o => o.area > 0 ? 1 : o.area < -0.01 ? 0.9 : 0.6), area: out.reduce((s, o) => s + o.area, 0) };
 }
 const layers = new Array(L);       // computed when the print first reaches them
+const layer = k => layers[k] || (layers[k] = Object.assign(slice(k), { gen: -1, path: null, walls: null, bins: null, flat: -1 }));
+// a layer whose top stays in view over a wide area: the top of the motor mounts, and the last layer
+const flat = k => { const l = layer(k); if (l.flat < 0) l.flat = k === L - 1 || l.area - layer(k + 1).area > 0.03 ? 1 : 0; return l.flat; };
 
 let geo = null, gen = 0, dpr = 1, pageP = reduce ? 1 : 0, intro = reduce ? 1 : 0;
 let cachedTo = 0, stageKey = '', lastKey = '', lastAlpha = -1, lastShift = -1, lastFull = -1;
@@ -277,8 +368,7 @@ const WALLS = [1, 0.93].map(f => Array.from({ length: NB }, (_, b) => {     // e
 
 // one slice in canvas coordinates: its top face, and the strips of wall under every edge that faces the viewer
 function shape(k) {
-  let l = layers[k];
-  if (!l) l = layers[k] = { cs: slice(k), gen: -1, path: null, walls: null, bins: null };
+  const l = layer(k);
   if (l.gen === gen) return l;
   const { cx, base, R, tall } = geo, y0 = base - k / L * tall, ry = R * TILT, h = geo.dz + 0.75;
   const path = new Path2D(), walls = new Path2D(), bins = [];
@@ -289,7 +379,7 @@ function shape(k) {
     p.closePath();
   };
   l.cs.forEach((c, ci) => {
-    const n = c.length >> 1, bin = new Uint8Array(n), deep = ci ? 0.68 : 1;     // walls inside the part get less light
+    const n = c.length >> 1, bin = new Uint8Array(n), deep = l.deep[ci];        // walls inside a hole get less light
     path.moveTo(cx + c[0] * R, y0 + c[1] * ry);
     for (let i = 1; i < n; i++) path.lineTo(cx + c[2 * i] * R, y0 + c[2 * i + 1] * ry);
     path.closePath();
@@ -320,7 +410,9 @@ function shape(k) {
 }
 // the first outline of a slice on its own
 function first(k) {
-  const c = shape(k).cs[0], n = c.length >> 1, { cx, base, R, tall } = geo, y0 = base - k / L * tall, p = new Path2D();
+  const c = shape(k).cs[0], { cx, base, R, tall } = geo, y0 = base - k / L * tall, p = new Path2D();
+  if (!c) return p;
+  const n = c.length >> 1;
   p.moveTo(cx + c[0] * R, y0 + c[1] * R * TILT);
   for (let i = 1; i < n; i++) p.lineTo(cx + c[2 * i] * R, y0 + c[2 * i + 1] * R * TILT);
   p.closePath();
@@ -333,15 +425,8 @@ function grad(c, stops) {
 }
 function coldLayer(k) {
   const l = shape(k);
-  if (k === K_LUG || k === K_RING) {                 // where a wall rises from a finished face, the face is darker along its foot
-    cctx.save(); cctx.clip(shape(k - 1).path);
-    cctx.lineJoin = 'round'; cctx.strokeStyle = 'rgba(0,0,0,.14)';
-    const foot = first(k);
-    for (const w of [0.1, 0.045]) { cctx.lineWidth = geo.R * w; cctx.stroke(foot); }
-    cctx.restore();
-  }
   cctx.fillStyle = topC; cctx.fill(l.path);
-  if (k === K_LUG - 1 || k === K_RING - 1 || k === L - 1) {                                    // finished faces keep their infill lines, and a fine line round every gear
+  if (flat(k)) {                                    // finished faces keep their infill lines, and a fine line round them
     cctx.fillStyle = hatchC[k & 1]; cctx.fill(l.path);
     cctx.lineJoin = 'round'; cctx.lineWidth = 1; cctx.strokeStyle = 'rgba(0,0,0,.34)'; cctx.stroke(l.path);
   }
@@ -357,15 +442,15 @@ function layoutPart() {
   if (!W || !H) return;
   const wide = W > 860;
   let R, cxv, topv;
-  const height = r => r * (1.09 + PLATE * TILT) + 4;
+  const height = r => r * 2 * PLATE * TILT + 8;
   if (wide) {
     const a0 = 82, a1 = Math.min(H, M.stats || H) - 46;                       // between the header and the facts strip, with room for the hint
     const room = W - 8 - (M.copyR + 10);
-    R = clamp(Math.min(W * 0.22, (a1 - a0) / 1.68, room / (2 * PLATE)), 110, 360);
+    R = clamp(Math.min(W * 0.22, (a1 - a0) / 1.3, room / (2 * PLATE)), 110, 360);
     cxv = Math.min(W - 8 - R * PLATE, Math.max(M.copyR + 10 + R * PLATE, W * 0.73));
     topv = Math.max(a0, a0 + (a1 - a0 - height(R)) / 2);
   } else {
-    R = Math.min(W * 0.43, H * 0.21);
+    R = Math.min(W * 0.43, H * 0.3);
     cxv = W / 2;
     topv = 0;                                                                  // stands in the page: see place()
   }
@@ -383,7 +468,7 @@ function layoutPart() {
   const key = [wide, Math.round(R), Math.round(cxv), Math.round(topv), d.toFixed(2)].join();
   if (geo && geo.key === key) return;
   dpr = d; gen++;
-  geo = { key, wide, R, tall: R, dz: R / L, cx: cw / 2, base: PAD + R * 1.09, partH, top: topv, mid: cxv };
+  geo = { key, wide, R, tall: R * ZS, dz: R * ZS / L, cx: cw / 2, base: PAD + R * PLATE * TILT + 2, partH, top: topv, mid: cxv };
   for (const c of [cv, plateC, ghostC, cache, stageC]) { c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); }
   for (const m of marks.concat(anchors)) { m.at = -1; m.c.width = m.c.height = 0; }   // sized when first used
   st.width = cw + 'px'; st.height = ch + 'px';
@@ -392,7 +477,7 @@ function layoutPart() {
   hintEl.style.setProperty('--hintx', Math.round(cxv) + 'px');
   hintEl.style.setProperty('--hinty', Math.round(topv + partH + 10) + 'px');
 
-  const { cx, base, tall } = geo;
+  const { cx, base } = geo;
   topC = grad(cctx, ['#ccd0d5', '#bcc1c7', '#a5aab1']);
   // infill lines for the top face, one tile per direction
   const tiles = [1, -1].map(dir => {
@@ -422,27 +507,17 @@ function layoutPart() {
   pctx.beginPath();
   for (let g = -R * 1.4; g < R * 1.4; g += 18) { pctx.moveTo(cx + g, base - R); pctx.lineTo(cx + g, base + R); }
   pctx.stroke();
-  pctx.translate(cx + R * 0.05, base + 6); pctx.scale(1, TILT);
-  const shadow = pctx.createRadialGradient(0, 0, R * 0.8, 0, 0, R * 1.12);
-  shadow.addColorStop(0, 'rgba(0,0,0,.5)'); shadow.addColorStop(1, 'rgba(0,0,0,0)');
-  pctx.fillStyle = shadow; pctx.beginPath(); pctx.arc(0, 0, R * 1.12, 0, TAU); pctx.fill();
+  pctx.shadowColor = 'rgba(0,0,0,.7)'; pctx.shadowBlur = R * 0.07 * dpr; pctx.shadowOffsetX = R * 0.02 * dpr; pctx.shadowOffsetY = R * 0.03 * dpr;
+  pctx.fillStyle = '#14171a'; pctx.fill(shape(0).path);
   pctx.restore();
 
   // outline of the finished part: what the print is heading for
   gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   gctx.lineWidth = 1; gctx.lineJoin = 'round';
-  const yz = z => base - z * tall;
-  const hoop = (z, r) => { gctx.beginPath(); gctx.ellipse(cx, yz(z), r * R, r * R * TILT, 0, 0, TAU); gctx.stroke(); };
-  const posts = (r, z0, z1) => { gctx.beginPath(); for (const s of [-1, 1]) { gctx.moveTo(cx + s * r * R, yz(z0)); gctx.lineTo(cx + s * r * R, yz(z1)); } gctx.stroke(); };
-  const zl = K_LUG / L, zr = K_RING / L, zs = K_SUN / L, tip = RS + MOD;
-  gctx.strokeStyle = 'rgba(255,190,150,.14)';
-  gctx.stroke(shape(K_RING - 1).path);
-  for (let z = zr + 0.09; z < zs - 0.04; z += 0.09) hoop(z, tip);
-  gctx.strokeStyle = 'rgba(255,190,150,.4)';
-  gctx.stroke(first(K_LUG - 1));
-  hoop(zr, WALL - 0.012); posts(WALL, zl, zr);
-  hoop(zs, tip); posts(tip, zr, zs);
-  hoop(1, SHAFT - 0.01); posts(SHAFT, zs, 1);
+  gctx.strokeStyle = 'rgba(255,190,150,.16)';
+  for (const z of [0.3, 0.5, 0.7, 0.9]) gctx.stroke(shape(Math.round(z * L)).path);
+  gctx.strokeStyle = 'rgba(255,190,150,.42)';
+  gctx.stroke(shape(0).path);
   cachedTo = 0; stageKey = ''; lastKey = '';
   wipe(cache, cctx);
 }
@@ -520,9 +595,7 @@ function drawPart(y, vh) {
     // is clear, and steps back only while text with nothing solid behind it passes over it.
     away = clamp(y / (M.H * 0.6));
     const near = clamp((y + vh - M.finale) / (vh * 0.5));
-    const z = full / L, zr = K_RING / L;
-    const up = Math.max(Math.min(z, zr) + WALL * TILT, z > zr ? z + (z > K_SUN / L ? SHAFT : RS + MOD) * TILT : 0);   // how high the printed part reaches
-    const x0 = geo.mid - R * 0.96, x1 = geo.mid + R * 0.96, y0 = y + geo.top + (1.09 - up) * R - 4, y1 = y + geo.top + 1.62 * R;
+    const x0 = geo.mid - R * 0.95, x1 = geo.mid + R * 0.95, y0 = y + geo.top + R * (PLATE * TILT - 0.5), y1 = y + geo.top + R * (PLATE * TILT + 0.46);
     let cover = 0;
     for (const b of bare) if (b[1] > x0 && b[0] < x1) cover = Math.max(cover, Math.min(b[3], y1) - Math.max(b[2], y0));
     const dim = cover > 4 ? 0.34 : 1;                        // the change itself is eased in CSS
@@ -547,7 +620,7 @@ function drawPart(y, vh) {
 
   // the layer being laid down right now: a hot bead with a glowing tip
   if (full < L) {
-    const c = shape(full).cs[0], n = c.length >> 1, y0 = base - full / L * tall, ry = R * TILT;
+    const c = shape(full).cs[0] || new Float32Array(2), n = c.length >> 1, y0 = base - full / L * tall, ry = R * TILT;
     const px = i => cx + c[2 * (i % n)] * R, py = i => y0 + c[2 * (i % n) + 1] * ry;
     const f = frac * n, s = Math.floor(f), u = f - s, tail = Math.max(0, s - Math.max(2, n >> 4));
     const tx = px(s) + (px(s + 1) - px(s)) * u, ty = py(s) + (py(s + 1) - py(s)) * u;      // the tip sits between two points

@@ -110,7 +110,7 @@ function page(lang, { preview = false } = {}) {
     langs: LANGS.map(([c, n]) => `<option value="${c}"${c === lang ? ' selected' : ''}>${n}</option>`).join(''),
     langlinks: LANGS.map(([c, n]) => `<li><a href="${root}${c === 'en' ? '' : c + '/'}" hreflang="${hl(c)}" lang="${hl(c)}" data-lang="${c}">${n}</a></li>`).join(''),
     strings: JSON.stringify(Object.fromEntries(JS_KEYS.map(k => [k, nb(t(k))]))).replace(/</g, '\\u003c'),
-    previewmeta: preview ? `<meta name="claude:search" content="Website of a 3D printing and prototyping workshop in Latvia. A planetary gear set prints layer by layer as the visitor scrolls, and each section builds up in layers. Visitors can drop a 3D file to see it print and get its size, pick materials by need, and request a quote. Dark graphite page with a filament-orange accent, in eight languages.">\n` : '',
+    previewmeta: preview ? `<meta name="claude:search" content="Website of a 3D printing and prototyping workshop in Latvia. An organic drone frame prints layer by layer as the visitor scrolls, and each section builds up in layers. Visitors can drop a 3D file to see it print and get its size, pick materials by need, and request a quote. Dark graphite page with a filament-orange accent, in eight languages.">\n` : '',
     previewscript: preview ? HOT + '\n' : '',
     ...blocks
   };

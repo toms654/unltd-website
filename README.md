@@ -31,7 +31,7 @@ Share images only need rebuilding when the hero headline or the printed part cha
 
 ## The part that prints as you scroll
 
-A planetary gear set (ring, three planets, sun gear with a pinion on top) is drawn layer by layer on a canvas; how far it has printed follows how far the page is scrolled. The model is a few lines of maths in `main.js` (`slice`), not a 3D file.
+An organic drone frame (four motor mounts, bone-like struts rising to a centre ring) is drawn layer by layer on a canvas; how far it has printed follows how far the page is scrolled. The model is maths in `main.js`, not a 3D file: struts and discs are blended into a height map, and `slice` traces the outline of one layer on a grid.
 
 - Wide screens (over 860 px): the part is fixed behind the page on the right. It is bright wherever the page is clear and steps back while text lies over it.
 - Narrow screens: the part stands in the page itself, under the hero text, in the three readout blocks and in the finale (the `.pv` boxes).
