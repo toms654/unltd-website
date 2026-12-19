@@ -93,7 +93,7 @@ function page(lang, { preview = false } = {}) {
     name: 'Parts Unlimited', legalName: 'SIA Parts Unlimited', url: urlOf(lang), image: SITE + 'og/' + lang + '.jpg', logo: SITE + 'apple-touch-icon.png',
     description: t('desc'), email: 'contact@unltd.lv', telephone: '+37126282737', vatID: 'LV40203607028',
     address: { '@type': 'PostalAddress', streetAddress: 'Brīvības iela 113', addressLocality: 'Liepāja', addressCountry: 'LV' },
-    areaServed: ['LV', 'SE', 'NO', 'DK', 'FI', 'IS', 'UA'],   // the countries of the site's languages; confirm with the owner
+    areaServed: ['LV', 'SE', 'NO', 'DK', 'FI', 'IS', 'UA'],   // the countries of the site's languages
     knowsLanguage: LANGS.map(([c]) => hl(c)),
     makesOffer: [0, 1, 2, 3, 4].map(i => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: t(`svc.${i}.t`), description: t(`svc.${i}.d`) } }))
   }, {

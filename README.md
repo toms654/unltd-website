@@ -48,17 +48,16 @@ To receive requests with the file attached, set `FORM_ENDPOINT` at the top of `m
 
 English is the default at `/`. A visitor whose browser is set to one of the other seven languages gets that language automatically on the home page; the choice in the menu is remembered. Every language also has its own address (`/lv/`, `/sv/` and so on) with `hreflang` links for search engines.
 
-Translations other than English and Latvian were written without a native speaker and should be proofread.
+English and Latvian are the reference texts. The other six languages are translations of them.
 
-## Going live on unltd.lv (not done yet)
+## Hosting and domain
 
-1. Make the repository public (needed for GitHub Pages on a free plan) and turn on Pages for the `main` branch.
-2. Add a `CNAME` file containing `www.unltd.lv`.
-3. Point the domain's DNS from Blogger to GitHub Pages.
-4. Submit `https://www.unltd.lv/sitemap.xml` in Google Search Console.
+The site is made to be served by GitHub Pages straight from the `main` branch, folder `/ (root)`. The empty `.nojekyll` file tells Pages to serve the files as they are.
 
-## Facts that still need the owner's confirmation
+1. Repository settings, Pages: source "Deploy from a branch", branch `main`, folder `/ (root)`. On a free GitHub plan Pages needs a public repository.
+2. Same page: custom domain `www.unltd.lv`. GitHub adds a `CNAME` file with that name to the repository.
+3. DNS of unltd.lv: a `CNAME` record for `www` pointing to `toms654.github.io`, and four `A` records for the bare domain: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`. Mail records (`MX`) stay as they are.
+4. When GitHub has issued the certificate, tick "Enforce HTTPS" on the Pages settings page.
+5. Submit `https://www.unltd.lv/sitemap.xml` in Google Search Console.
 
-- Which of the 14 listed materials are actually offered, and whether resin printing stays.
-- `areaServed` in the structured data (`build.js`) lists the countries of the site's languages.
-- Turnaround times (quote in 1–2 working days, standard orders in 3–5) come from the previous site.
+After that, every commit on `main` is live within a minute or two.
