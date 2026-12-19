@@ -12,14 +12,19 @@ const icons = [
   '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 6a10 10 0 0 0-9 14L7 34a4 4 0 0 0 6 6l14-14a10 10 0 0 0 14-9l-6 6-6-2-2-6z"/></svg>'
 ];
 const meters = [10, 35, 85, 100];
-const mats = [['PLA', '#e9e4d8'], ['PETG', '#4fb3c9'], ['ABS', '#e2483b'], ['TPU', '#2d2f33'], [null, '#d9a441']];
+const mats = [
+  ['pla', 'PLA', '#e9e4d8'], ['petg', 'PETG', '#4fb3c9'], ['abs', 'ABS', '#e2483b'], ['asa', 'ASA', '#f2c230'],
+  ['tpu', 'TPU', '#7d5cff'], ['pc', 'PC', '#cfe6f2'], ['pa', 'PA (Nylon)', '#d8d2c4'], ['pet', 'PET', '#5fd08a'],
+  ['cf', 'PLA-CF / PETG-CF', '#3a3d42'], ['pacf', 'PA-CF / PA-GF', '#2b2d31'], ['ppa', 'PPA-CF', '#1f2124'], ['pps', 'PPS / PPS-CF', '#8a6a3c'],
+  ['sup', 'PVA / BVOH', '#f4f4f0'], ['resin', null, '#d9a441']
+];
 
 $('svc-list').innerHTML = icons.map((ic, i) =>
   `<div class="print"><article class="card"><div class="ico">${ic}</div><h3 data-t="svc.${i}.t"></h3><p data-t="svc.${i}.d"></p></article></div>`).join('');
 $('steps').innerHTML = meters.map((w, i) =>
   `<li class="print"><div class="st"><span class="t">${i + 1}. <span data-t="step.${i}.t"></span></span><p data-t="step.${i}.d"></p><div class="meter"><i style="width:${w}%"></i></div></div></li>`).join('');
-$('mats').innerHTML = mats.map(([name, c], i) =>
-  `<div class="print"><div class="mat"><h3><span class="sw" style="background:${c}"></span>${name || `<span data-t="mat.${i}.t"></span>`}</h3><p data-t="mat.${i}.d"></p></div></div>`).join('');
+$('mats').innerHTML = mats.map(([k, name, c]) =>
+  `<div class="print"><div class="mat"><h3><span class="sw" style="background:${c}"></span>${name || `<span data-t="mat.${k}.t"></span>`}</h3><p data-t="mat.${k}.d"></p></div></div>`).join('');
 $('faq').innerHTML = [0, 1, 2, 3, 4].map(i =>
   `<div class="print"><details><summary data-t="faq.${i}.q"></summary><p data-t="faq.${i}.a"></p></details></div>`).join('');
 
