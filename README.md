@@ -44,6 +44,16 @@ There is no server, so the form prepares an email to contact@unltd.lv and opens 
 
 To receive requests with the file attached, set `FORM_ENDPOINT` at the top of `main.js` to the address of a form service that accepts file uploads. The form then posts name, email, phone, quantity, material, message and the file there instead.
 
+## Order tracking page (`track/`)
+
+A private link opens `/track/#<code>`. The code stands for one order, or for all orders of one customer. The page shows status only: the stage, the parts with ready counts, the planned date and a note from the workshop. No prices, no names of people, no files. It is marked `noindex`.
+
+- `track/track.js`: `TRACK_ENDPOINT` is the address that answers `?code=<code>` with JSON of this shape: `{ "customer": "…", "orders": [ { "ref", "title", "stage", "handover", "times": { "<stage>": "<ISO time>" }, "eta", "updated", "note", "noteAt", "lines": [ { "group", "part", "name", "qty", "done", "material" } ] } ] }`.
+- Stages, in order: `received`, `confirmed`, `queued`, `printing`, `finishing`, `ready`, `done`. Hand-over: `pickup`, `parcel` or `bring`.
+- While `TRACK_ENDPOINT` is empty, the page shows a built-in sample order with demo buttons.
+- Order data never belongs in this repository. For local trials, `track/orders.test.js` (ignored by git) can define test orders as `window.TRACK_TEST`; load it before `track.js`.
+- The texts are in English and Latvian inside `track.js` for now.
+
 ## Languages
 
 English is the default at `/`. A visitor whose browser is set to one of the other seven languages gets that language automatically on the home page; the choice in the menu is remembered. Every language also has its own address (`/lv/`, `/sv/` and so on) with `hreflang` links for search engines.
