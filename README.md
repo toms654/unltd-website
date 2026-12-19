@@ -1,7 +1,10 @@
 # unltd-website
 
-New website for SIA Parts Unlimited (unltd.lv). Plain static site: `index.html`, `styles.css`, `main.js`. No build step.
+New website for SIA Parts Unlimited (unltd.lv). Plain static site, no build step.
 
-Signature effect: as you scroll, every section "3D prints" itself layer by layer, and the hero shows a part printing on a canvas.
+- `index.html`: page structure. Text slots carry `data-t` keys.
+- `i18n.js`: all text in 8 languages (en default, lv, sv, no, da, fi, is, uk). Edit copy here.
+- `main.js`: language switcher, scroll-to-print sections, and the background part that prints as you scroll.
+- `styles.css`: styling.
 
 Preview locally by opening `index.html` in a browser.

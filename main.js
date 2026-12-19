@@ -1,66 +1,64 @@
 {
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
+const T = window.T, LANGS = window.LANGS;
 
-/* ---------- content ---------- */
-const icons = {
-  robot: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="16" width="28" height="22" rx="5"/><circle cx="19" cy="27" r="3"/><circle cx="29" cy="27" r="3"/><path d="M24 16V9M20 9h8M6 24v8M42 24v8"/></svg>',
-  layers: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 7 6 16l18 9 18-9z"/><path d="m6 24 18 9 18-9M6 32l18 9 18-9"/></svg>',
-  pen: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 40l4-12L32 8l8 8-20 20z"/><path d="m28 12 8 8M8 40l12-4"/></svg>',
-  caliper: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h36v8H6zM12 18v20l6-6V18M30 18v14l6 6V18"/><path d="M16 10v4M22 10v4M28 10v4M34 10v4"/></svg>',
-  wrench: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 6a10 10 0 0 0-9 14L7 34a4 4 0 0 0 6 6l14-14a10 10 0 0 0 14-9l-6 6-6-2-2-6z"/></svg>'
-};
-
-const services = [
-  ['robot', 'Prototipi un robotika', 'Lieli, vairāku komponentu prototipi, robotikas un mehatronikas projekti, no idejas līdz strādājošam modelim.'],
-  ['layers', '3D druka', 'Atsevišķi prototipi un mazās sērijas, ar pareizi izvēlētu materiālu katrai detaļai.'],
-  ['pen', '3D modelēšana un dizains', 'Pārvēršam skici, rasējumu vai aprakstu drukājamā 3D modelī.'],
-  ['caliper', 'Reversā inženierija', 'Izmērām nolietotu vai vairs nepieejamu detaļu, uzmodelējam un izdrukājam no jauna.'],
-  ['wrench', 'Pēcapstrāde un montāža', 'Slīpēšana, apstrāde un salikšana, lai detaļa nonāk pie jums gatava lietošanai.']
+/* ---------- content (text comes from i18n.js) ---------- */
+const icons = [
+  '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="16" width="28" height="22" rx="5"/><circle cx="19" cy="27" r="3"/><circle cx="29" cy="27" r="3"/><path d="M24 16V9M20 9h8M6 24v8M42 24v8"/></svg>',
+  '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 7 6 16l18 9 18-9z"/><path d="m6 24 18 9 18-9M6 32l18 9 18-9"/></svg>',
+  '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 40l4-12L32 8l8 8-20 20z"/><path d="m28 12 8 8M8 40l12-4"/></svg>',
+  '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h36v8H6zM12 18v20l6-6V18M30 18v14l6 6V18"/><path d="M16 10v4M22 10v4M28 10v4M34 10v4"/></svg>',
+  '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 6a10 10 0 0 0-9 14L7 34a4 4 0 0 0 6 6l14-14a10 10 0 0 0 14-9l-6 6-6-2-2-6z"/></svg>'
 ];
+const meters = [10, 35, 85, 100];
+const mats = [['PLA', '#e9e4d8'], ['PETG', '#4fb3c9'], ['ABS', '#e2483b'], ['TPU', '#2d2f33'], [null, '#d9a441']];
 
-const steps = [
-  ['Jūs atsūtāt', 'STL, OBJ vai STEP failu, skici, rasējumu vai fotogrāfiju.', 10],
-  ['Konsultācija un tāme', 'Noskaidrojam darba apstākļus un izvēlamies materiālu. Tāme 1–2 darba dienās.', 35],
-  ['Druka', 'Standarta pasūtījumi 3–5 darba dienās, lielākiem projektiem individuāls grafiks.', 85],
-  ['Gatavs', 'Pēcapstrāde, montāža un nodošana jums rokās.', 100]
-];
+$('svc-list').innerHTML = icons.map((ic, i) =>
+  `<div class="print"><article class="card"><div class="ico">${ic}</div><h3 data-t="svc.${i}.t"></h3><p data-t="svc.${i}.d"></p></article></div>`).join('');
+$('steps').innerHTML = meters.map((w, i) =>
+  `<li class="print"><div class="st"><span class="t">${i + 1}. <span data-t="step.${i}.t"></span></span><p data-t="step.${i}.d"></p><div class="meter"><i style="width:${w}%"></i></div></div></li>`).join('');
+$('mats').innerHTML = mats.map(([name, c], i) =>
+  `<div class="print"><div class="mat"><h3><span class="sw" style="background:${c}"></span>${name || `<span data-t="mat.${i}.t"></span>`}</h3><p data-t="mat.${i}.d"></p></div></div>`).join('');
+$('faq').innerHTML = [0, 1, 2, 3, 4].map(i =>
+  `<div class="print"><details><summary data-t="faq.${i}.q"></summary><p data-t="faq.${i}.a"></p></details></div>`).join('');
 
-const mats = [
-  ['PLA', '#e9e4d8', 'Precīzs un ātrs. Prototipiem, maketiem un formas pārbaudei.'],
-  ['PETG', '#4fb3c9', 'Izturīgs un nedaudz elastīgs. Funkcionālām detaļām un korpusiem.'],
-  ['ABS', '#e2483b', 'Iztur karstumu un triecienus. Tehniskām un mehāniskām detaļām.'],
-  ['TPU', '#2d2f33', 'Gumijai līdzīgs. Blīvēm, amortizatoriem un satveršanas virsmām.'],
-  ['Sveķi', '#d9a441', 'Ļoti smalkas detaļas un gludas virsmas sīkām daļām.']
-];
+/* ---------- languages ---------- */
+let lang = 'en';
+try { const saved = localStorage.getItem('unltd-lang'); if (T[saved]) lang = saved; } catch (e) {}
+const t = k => (T[lang][k] ?? T.en[k] ?? '');
+const sel = $('lang');
+sel.innerHTML = LANGS.map(([c, n]) => `<option value="${c}">${n}</option>`).join('');
 
-const faq = [
-  ['Kā veikt pasūtījumu?', 'Rakstiet uz contact@unltd.lv vai zvaniet +371 26282737. Pastāstiet, kas jums vajadzīgs, un pievienojiet failu vai skici, ja tāda ir.'],
-  ['Kādus failus jūs pieņemat?', 'Drukai der .STL, .OBJ vai .STEP faili. Ja modeļa vēl nav, atsūtiet skici, rasējumu (PDF) vai fotogrāfiju (JPG), un mēs to uzmodelēsim.'],
-  ['Cik ātri saņemšu tāmi?', 'Parasti 1–2 darba dienu laikā.'],
-  ['Cik ilgi jāgaida gatavs pasūtījums?', 'Standarta pasūtījumi ir gatavi 3–5 darba dienās. Lielākiem projektiem grafiku saskaņojam individuāli.'],
-  ['Kā izvēlēties materiālu?', 'Mēs pajautāsim, kur detaļa strādās: slodze, temperatūra, mitrums, elastība. Pēc tam ieteiksim piemērotāko, piemēram, PLA, PETG, ABS vai TPU.']
-];
-
-$('services').innerHTML = services.map(([i, t, d]) =>
-  `<div class="print"><article class="card"><div class="ico">${icons[i]}</div><h3>${t}</h3><p>${d}</p></article></div>`).join('');
-$('steps').innerHTML = steps.map(([t, d, w], n) =>
-  `<li class="print"><div class="st"><span class="t">${n + 1}. ${t}</span><p>${d}</p><div class="meter"><i style="width:${w}%"></i></div></div></li>`).join('');
-$('mats').innerHTML = mats.map(([t, c, d]) =>
-  `<div class="print"><div class="mat"><h3><span class="sw" style="background:${c}"></span>${t}</h3><p>${d}</p></div></div>`).join('');
-$('faq').innerHTML = faq.map(([q, a]) =>
-  `<div class="print"><details><summary>${q}</summary><p>${a}</p></details></div>`).join('');
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = t('title');
+  document.querySelector('meta[name=description]').content = t('desc');
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  document.querySelectorAll('[data-tp]').forEach(el => { el.placeholder = t(el.dataset.tp); });
+  const addr = 'Brīvības iela 113, Liepāja' + (t('country') ? ', ' + t('country') : '');
+  document.querySelectorAll('.addr').forEach(el => { el.textContent = addr; });
+  sel.value = lang;
+}
+sel.addEventListener('change', () => {
+  lang = sel.value;
+  try { localStorage.setItem('unltd-lang', lang); } catch (e) {}
+  applyLang();
+  frame();
+});
 
 /* ---------- quote form: opens a prepared email ---------- */
 $('quote').addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, v = n => f.elements[n].value.trim();
   const file = f.elements.file.files[0];
-  const body = `Vārds: ${v('name')}\nE-pasts: ${v('email')}\nTālrunis: ${v('phone') || '-'}\n\n${v('msg')}` +
-    (file ? `\n\nFails: ${file.name} (pievienoju šai vēstulei)` : '');
-  location.href = 'mailto:contact@unltd.lv?subject=' + encodeURIComponent('Tāmes pieprasījums: ' + v('name')) +
+  const body = `${t('form.name')}: ${v('name')}\n${t('form.email')}: ${v('email')}\n${t('contact.phone')}: ${v('phone') || '-'}\n\n${v('msg')}` +
+    (file ? `\n\n${file.name} (${t('form.attach')})` : '');
+  location.href = 'mailto:contact@unltd.lv?subject=' + encodeURIComponent(t('form.subject') + ': ' + v('name')) +
     '&body=' + encodeURIComponent(body);
-  $('q-note').textContent = 'Ja e-pasts neatvērās, rakstiet uz contact@unltd.lv.';
+  const note = $('q-note');
+  note.dataset.t = 'form.fallback';
+  note.textContent = t('form.fallback');
 });
 
 /* ---------- scroll-to-print sections ---------- */
@@ -68,12 +66,14 @@ const LAYER = 6;
 const blocks = [...document.querySelectorAll('.print')].map(el => {
   const pc = document.createElement('div');
   pc.className = 'pc';
+  if (el.dataset.t) { pc.dataset.t = el.dataset.t; delete el.dataset.t; }
   while (el.firstChild) pc.appendChild(el.firstChild);
   el.append(pc);
   const edge = document.createElement('i'); edge.className = 'edge';
   el.append(edge);
   return { el, done: false };
 });
+applyLang();
 
 function printBlocks() {
   const vh = innerHeight;
@@ -86,7 +86,7 @@ function printBlocks() {
     let p = (vh * 0.95 - r.top) / span;
     p = Math.min(1, Math.max(0, p));
     const layers = Math.max(1, Math.ceil(h / LAYER));
-    const exact = p * layers, shown = Math.floor(exact);
+    const shown = Math.floor(p * layers);
     const cut = Math.max(0, h - shown * LAYER);
     b.el.style.setProperty('--cut', cut + 'px');
     b.el.style.setProperty('--cutpx', cut + 'px');
@@ -95,17 +95,70 @@ function printBlocks() {
   }
 }
 
-/* ---------- hero: a part printing on canvas ---------- */
+/* ---------- background part: a compound helical gear on a flanged base ---------- */
 const cv = $('part'), ctx = cv.getContext('2d');
-const L = 220, SEG = 140;
+const small = matchMedia('(max-width: 860px)').matches;
+const L = small ? 150 : 230;      // printed layers
+const SEG = small ? 240 : 420;    // points around each outline
 $('layerAll').textContent = L;
 let W = 0, H = 0, dpr = 1, pageP = reduce ? 1 : 0, intro = reduce ? 1 : 0;
 
-function radius(t, z) {
-  // twisted, lobed housing: a vase with gear-like ribs
-  const prof = 0.78 + 0.22 * Math.sin(Math.PI * (0.15 + 0.8 * z)) - 0.12 * z;
-  const ribs = 1 + 0.07 * Math.cos(9 * t + z * 5.5);
-  return prof * ribs;
+const TAU = Math.PI * 2;
+const sstep = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+const tooth = (ang, n) => Math.max(-1, Math.min(1, 2.2 * Math.sin(n * ang)));
+
+// outer radius of the part at angle a and height z (0..1)
+function outer(a, z) {
+  const flange = 1.0 + 0.035 * Math.cos(6 * a);                       // scalloped mounting flange
+  const gearA = 0.80 + 0.055 * tooth(a + z * 1.5, 28);                // big helical gear
+  const neck = 0.50;                                                   // shoulder
+  const gearB = 0.44 + 0.05 * tooth(a - z * 2.6, 14);                 // small gear, opposite helix
+  const tip = 0.24;                                                    // shaft end
+  let r = flange;
+  r += (gearA - r) * sstep(0.10, 0.125, z);
+  r += (neck - r) * sstep(0.46, 0.50, z);
+  r += (gearB - r) * sstep(0.56, 0.59, z);
+  r += (tip - r) * sstep(0.86, 0.90, z);
+  return r;
+}
+
+// holes at height z: [centre radius, centre angle, hole radius, sides]
+function holes(z) {
+  const hs = [[0, 0, 0.13, 6]];                                        // hex bore, all the way through
+  if (z < 0.11) for (let i = 0; i < 6; i++) hs.push([0.9, (i + 0.5) / 6 * TAU, 0.05, 14]);          // bolt holes
+  if (z < 0.47) for (let i = 0; i < 6; i++) hs.push([0.5, i / 6 * TAU, z < 0.11 ? 0.1 : 0.135, 18]); // lightening holes
+  return hs;
+}
+
+// precompute every layer once, in unit coordinates
+const cosT = new Float32Array(SEG), sinT = new Float32Array(SEG);
+for (let s = 0; s < SEG; s++) { cosT[s] = Math.cos(s / SEG * TAU); sinT[s] = Math.sin(s / SEG * TAU); }
+const layers = [];
+for (let k = 0; k < L; k++) {
+  const z = k / L, rad = new Float32Array(SEG);
+  for (let s = 0; s < SEG; s++) rad[s] = outer(s / SEG * TAU, z);
+  layers.push({ z, rad, holes: holes(z) });
+}
+
+let geo = { cx: 0, base: 0, R: 1, tall: 1, tilt: 0.38 };
+function tracePath(layer, upto = SEG) {
+  const { cx, base, R, tall, tilt } = geo, y0 = base - layer.z * tall;
+  ctx.beginPath();
+  for (let s = 0; s < upto; s++) {
+    const x = cx + cosT[s] * layer.rad[s] * R, y = y0 + sinT[s] * layer.rad[s] * R * tilt;
+    s ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  }
+  if (upto < SEG) return;
+  ctx.closePath();
+  for (const [hr, ha, r, n] of layer.holes) {
+    const hx = Math.cos(ha) * hr, hy = Math.sin(ha) * hr;
+    for (let i = 0; i <= n; i++) {
+      const a = i / n * TAU;
+      const x = cx + (hx + Math.cos(a) * r) * R, y = y0 + (hy + Math.sin(a) * r) * R * tilt;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.closePath();
+  }
 }
 
 function sizeCanvas() {
@@ -120,94 +173,91 @@ function drawPart() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
   const wide = W > 860;
-  const R = wide ? Math.min(W * 0.17, H * 0.27) : Math.min(W * 0.34, H * 0.2);
-  const tall = R * 2.1;
-  const cx = wide ? W * 0.74 : W / 2;
-  const base = wide ? H * 0.5 + tall * 0.5 + 10 : H - 70;
-  const tilt = 0.36;
+  const R = wide ? Math.min(W * 0.2, H * 0.36) : Math.min(W * 0.4, H * 0.2);
+  const tall = R * 1.25, tilt = 0.38;
+  const cx = wide ? W * 0.73 : W / 2;
+  const base = wide ? H * 0.5 + tall * 0.5 + R * tilt * 0.4 : H - 30 - R * tilt;
+  geo = { cx, base, R, tall, tilt };
+
   // full strength in the hero, dimmed behind the content, brighter again as it finishes
   const away = Math.min(1, scrollY / (H * 0.6));
-  const dim = wide ? 0.3 : 0.18;
+  const dim = wide ? 0.32 : 0.18;
   let alpha = 1 - (1 - dim) * away;
-  if (pageP > 0.9) alpha = Math.max(alpha, dim + (0.75 - dim) * (pageP - 0.9) / 0.1);
+  if (pageP > 0.9) alpha = Math.max(alpha, dim + (0.8 - dim) * (pageP - 0.9) / 0.1);
   ctx.globalAlpha = alpha;
-  const P = (t, z, r) => [cx + Math.cos(t) * r * R, base - z * tall + Math.sin(t) * r * R * tilt];
 
   // build plate
   ctx.save();
   ctx.beginPath();
-  ctx.ellipse(cx, base + 6, R * 1.35, R * 1.35 * tilt, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, base + 4, R * 1.3, R * 1.3 * tilt, 0, 0, TAU);
   ctx.fillStyle = '#1c2024'; ctx.fill();
   ctx.strokeStyle = '#2f353b'; ctx.lineWidth = 1; ctx.stroke();
   ctx.clip();
-  ctx.strokeStyle = 'rgba(255,255,255,.04)';
+  ctx.strokeStyle = 'rgba(255,255,255,.045)';
   for (let g = -R * 1.4; g < R * 1.4; g += 18) {
     ctx.beginPath(); ctx.moveTo(cx + g, base - R); ctx.lineTo(cx + g, base + R); ctx.stroke();
   }
   ctx.restore();
 
-  const prog = Math.max(intro * 0.08, pageP) * L;
-  const full = Math.floor(prog), frac = prog - full;
+  const prog = Math.max(intro * 0.07, pageP) * L;
+  const full = Math.min(L, Math.floor(prog)), frac = prog - full;
 
-  // finished layers, bottom to top, drawn as solid discs so they occlude
+  // side lighting shared by all cooled layers
+  const side = ctx.createLinearGradient(cx - R, 0, cx + R, 0);
+  side.addColorStop(0, '#2c3035'); side.addColorStop(0.35, '#5d6268'); side.addColorStop(0.62, '#44494f'); side.addColorStop(1, '#1f2327');
+
+  // finished layers, bottom to top; each is a filled slice, so upper ones hide lower ones
+  ctx.lineWidth = 1;
   for (let k = 0; k < full; k++) {
-    const z = k / L;
-    ctx.beginPath();
-    for (let s = 0; s <= SEG; s++) {
-      const t = (s / SEG) * Math.PI * 2;
-      const [x, y] = P(t, z, radius(t, z));
-      s ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    tracePath(layers[k]);
+    const warm = full < L ? Math.max(0, 1 - (full - k) / 9) : 0;
+    if (warm > 0) {
+      ctx.fillStyle = `rgb(${70 + 170 * warm},${72 + 30 * warm},${76 - 30 * warm})`;
+      ctx.strokeStyle = `rgba(255,${150 - 40 * warm},${90 - 50 * warm},${0.25 + 0.5 * warm})`;
+    } else {
+      ctx.fillStyle = side;
+      ctx.strokeStyle = k % 2 ? 'rgba(255,255,255,.13)' : 'rgba(0,0,0,.28)';
     }
-    const age = full - k;
-    const warm = Math.max(0, 1 - age / 10);
-    const shade = 46 + 18 * Math.sin(z * Math.PI * 0.9) + (k % 2) * 4;
-    ctx.fillStyle = `rgb(${shade + 150 * warm},${shade + 45 * warm},${shade + 8 * warm})`;
-    ctx.fill();
-    ctx.strokeStyle = `rgba(${200 + 55 * warm},${200 - 90 * warm},${200 - 170 * warm},${0.16 + 0.5 * warm})`;
-    ctx.lineWidth = 1;
+    ctx.fill('evenodd');
     ctx.stroke();
   }
 
-  // top face of the finished stack
+  // top face of the stack, with infill lines
   if (full > 0) {
-    const z = (full - 1) / L;
-    ctx.beginPath();
-    for (let s = 0; s <= SEG; s++) {
-      const t = (s / SEG) * Math.PI * 2;
-      const [x, y] = P(t, z, radius(t, z) * 0.995);
-      s ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-    }
+    const top = layers[full - 1];
+    tracePath(top);
     const g = ctx.createLinearGradient(cx - R, 0, cx + R, 0);
-    g.addColorStop(0, '#5a5f65'); g.addColorStop(0.5, '#8b9096'); g.addColorStop(1, '#4b5056');
-    ctx.fillStyle = g; ctx.fill();
-    // infill pattern on top face
-    ctx.save(); ctx.clip();
-    ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = 1;
-    const off = full % 2 ? 1 : -1, cy = base - z * tall;
-    for (let g2 = -R * 2; g2 < R * 2; g2 += 9) {
+    g.addColorStop(0, '#62676d'); g.addColorStop(0.45, '#9a9fa5'); g.addColorStop(1, '#50555b');
+    ctx.fillStyle = g; ctx.fill('evenodd');
+    ctx.save(); ctx.clip('evenodd');
+    ctx.strokeStyle = 'rgba(0,0,0,.2)';
+    const off = full % 2 ? 1 : -1, cy = base - top.z * tall;
+    for (let g2 = -R * 2; g2 < R * 2; g2 += 8) {
       ctx.beginPath(); ctx.moveTo(cx + g2, cy - R); ctx.lineTo(cx + g2 + off * R, cy + R); ctx.stroke();
     }
     ctx.restore();
+    tracePath(top);
+    ctx.strokeStyle = full < L ? 'rgba(255,120,60,.9)' : 'rgba(255,255,255,.35)';
+    ctx.lineWidth = full < L ? 1.6 : 1;
+    ctx.stroke();
   }
 
-  // the layer being printed right now: hot partial outline + nozzle
-  let nx = cx, ny = base - (full / L) * tall;
+  // the layer being laid down right now: a hot bead with a glowing tip
   if (full < L) {
-    const z = full / L, end = Math.max(0.001, frac) * Math.PI * 2;
+    const cur = layers[full], upto = Math.max(2, Math.round(frac * SEG));
+    tracePath(cur, upto);
+    ctx.strokeStyle = '#ff5a1f'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.shadowColor = '#ff5a1f'; ctx.shadowBlur = 16; ctx.stroke();
+    const s = upto - 1;
     ctx.beginPath();
-    for (let s = 0; s <= SEG; s++) {
-      const t = (s / SEG) * end + Math.PI * 0.5;
-      const [x, y] = P(t, z, radius(t, z));
-      s ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-      nx = x; ny = y;
-    }
-    ctx.strokeStyle = '#ff5a1f'; ctx.lineWidth = 3; ctx.lineCap = 'round';
-    ctx.shadowColor = '#ff5a1f'; ctx.shadowBlur = 16; ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.arc(cx + cosT[s] * cur.rad[s] * R, base - cur.z * tall + sinT[s] * cur.rad[s] * R * tilt, 3.5, 0, TAU);
+    ctx.fillStyle = '#ffe1cf'; ctx.shadowBlur = 22; ctx.fill();
+    ctx.shadowBlur = 0;
   }
+  ctx.globalAlpha = 1;
 
-  const shownLayer = Math.min(L, full);
-  $('layerNow').textContent = shownLayer;
-  $('pct').textContent = Math.round((shownLayer / L) * 100) + '%';
+  $('layerNow').textContent = full;
+  $('pct').textContent = Math.round((full / L) * 100) + '%';
 }
 
 function pageProgress() {

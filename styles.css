@@ -28,7 +28,10 @@ a{color:inherit}
 .bar nav{display:flex;gap:22px;margin-inline-start:auto}
 .bar nav a{text-decoration:none;color:var(--mute);font-weight:500}
 .bar nav a:hover{color:var(--ink)}
-@media(max-width:860px){.bar nav{display:none}.bar .btn{margin-inline-start:auto}}
+.lang{font:inherit;font-size:15px;min-height:44px;padding:0 10px;border-radius:999px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);cursor:pointer}
+@media(max-width:960px){.bar nav{display:none}.bar .lang{margin-inline-start:auto}.bar{gap:10px}}
+@media(max-width:520px){.bar .btn{display:none}}
+.btn{white-space:nowrap}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;background:var(--hot);color:#140a05;font-weight:600;text-decoration:none;border:0;font-size:16px;cursor:pointer;transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-1px);box-shadow:0 8px 30px -8px var(--hot)}
@@ -87,6 +90,7 @@ main,.foot{position:relative;z-index:1}
 #faq details p{color:var(--mute);margin:0 0 22px}
 
 .cta{background:transparent}
+@media(min-width:861px){.cta{padding-bottom:62vh}}
 .contact{display:grid;grid-template-columns:auto 1fr;gap:10px 20px;margin:28px 0 0}
 .contact dt{color:var(--mute)}
 .contact dd{margin:0;font-weight:600}
