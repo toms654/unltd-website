@@ -71,8 +71,7 @@ const blocks = [...document.querySelectorAll('.print')].map(el => {
   while (el.firstChild) pc.appendChild(el.firstChild);
   el.append(pc);
   const edge = document.createElement('i'); edge.className = 'edge';
-  const head = document.createElement('i'); head.className = 'head';
-  el.append(edge, head);
+  el.append(edge);
   return { el, done: false };
 });
 
@@ -91,8 +90,6 @@ function printBlocks() {
     const cut = Math.max(0, h - shown * LAYER);
     b.el.style.setProperty('--cut', cut + 'px');
     b.el.style.setProperty('--cutpx', cut + 'px');
-    const frac = exact - shown, dir = shown % 2 ? 1 - frac : frac;
-    b.el.style.setProperty('--x', (dir * r.width).toFixed(1) + 'px');
     b.el.classList.toggle('printing', p > 0 && p < 1);
     if (p >= 1) { b.done = true; b.el.classList.add('done'); b.el.classList.remove('printing'); b.el.style.setProperty('--cut', '-40px'); }
   }
@@ -100,10 +97,9 @@ function printBlocks() {
 
 /* ---------- hero: a part printing on canvas ---------- */
 const cv = $('part'), ctx = cv.getContext('2d');
-const hero = $('hero');
-const L = 160, SEG = 140;
+const L = 220, SEG = 140;
 $('layerAll').textContent = L;
-let W = 0, H = 0, dpr = 1, heroP = reduce ? 1 : 0, intro = reduce ? 1 : 0;
+let W = 0, H = 0, dpr = 1, pageP = reduce ? 1 : 0, intro = reduce ? 1 : 0;
 
 function radius(t, z) {
   // twisted, lobed housing: a vase with gear-like ribs
@@ -123,9 +119,18 @@ function drawPart() {
   if (!W || !H) return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  const R = Math.min(W * 0.36, H * 0.33);
-  const tall = Math.min(H * 0.62, R * 2.1);
-  const cx = W / 2, base = H * 0.5 + tall * 0.5, tilt = 0.36;
+  const wide = W > 860;
+  const R = wide ? Math.min(W * 0.17, H * 0.27) : Math.min(W * 0.34, H * 0.2);
+  const tall = R * 2.1;
+  const cx = wide ? W * 0.74 : W / 2;
+  const base = wide ? H * 0.5 + tall * 0.5 + 10 : H - 70;
+  const tilt = 0.36;
+  // full strength in the hero, dimmed behind the content, brighter again as it finishes
+  const away = Math.min(1, scrollY / (H * 0.6));
+  const dim = wide ? 0.3 : 0.18;
+  let alpha = 1 - (1 - dim) * away;
+  if (pageP > 0.9) alpha = Math.max(alpha, dim + (0.75 - dim) * (pageP - 0.9) / 0.1);
+  ctx.globalAlpha = alpha;
   const P = (t, z, r) => [cx + Math.cos(t) * r * R, base - z * tall + Math.sin(t) * r * R * tilt];
 
   // build plate
@@ -141,7 +146,7 @@ function drawPart() {
   }
   ctx.restore();
 
-  const prog = Math.max(intro * 0.16, heroP) * L;
+  const prog = Math.max(intro * 0.08, pageP) * L;
   const full = Math.floor(prog), frac = prog - full;
 
   // finished layers, bottom to top, drawn as solid discs so they occlude
@@ -200,41 +205,21 @@ function drawPart() {
     ctx.shadowColor = '#ff5a1f'; ctx.shadowBlur = 16; ctx.stroke(); ctx.shadowBlur = 0;
   }
 
-  // gantry + print head
-  if (full < L || reduce) {
-    const gy = ny - 46;
-    ctx.fillStyle = '#2b3036';
-    ctx.fillRect(0, gy - 6, W, 10);
-    ctx.fillStyle = '#3a4047';
-    ctx.fillRect(nx - 26, gy - 18, 52, 30);
-    ctx.fillStyle = '#23272b';
-    ctx.fillRect(nx - 26, gy + 8, 52, 4);
-    const grd = ctx.createLinearGradient(0, gy + 12, 0, ny);
-    grd.addColorStop(0, '#d5d9dd'); grd.addColorStop(1, '#7f868d');
-    ctx.fillStyle = grd;
-    ctx.beginPath(); ctx.moveTo(nx - 10, gy + 12); ctx.lineTo(nx + 10, gy + 12); ctx.lineTo(nx + 3, ny - 3); ctx.lineTo(nx - 3, ny - 3); ctx.closePath(); ctx.fill();
-    if (full < L) {
-      ctx.beginPath(); ctx.arc(nx, ny, 4, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffd2b8'; ctx.shadowColor = '#ff5a1f'; ctx.shadowBlur = 20; ctx.fill(); ctx.shadowBlur = 0;
-    }
-  }
-
   const shownLayer = Math.min(L, full);
   $('layerNow').textContent = shownLayer;
   $('pct').textContent = Math.round((shownLayer / L) * 100) + '%';
 }
 
-function heroProgress() {
-  const r = hero.getBoundingClientRect();
-  const total = r.height - innerHeight;
-  heroP = reduce ? 1 : Math.min(1, Math.max(0, -r.top / (total * 0.92)));
-  $('hint').style.opacity = heroP > 0.05 ? 0 : 1;
+function pageProgress() {
+  const total = document.documentElement.scrollHeight - innerHeight;
+  pageP = reduce ? 1 : Math.min(1, Math.max(0, scrollY / Math.max(1, total * 0.97)));
+  $('hint').style.opacity = scrollY > 40 ? 0 : 1;
 }
 
 let ticking = false;
 function frame() {
   ticking = false;
-  heroProgress();
+  pageProgress();
   drawPart();
   if (!reduce) printBlocks();
 }

@@ -13,6 +13,8 @@
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
+<canvas id="part" aria-hidden="true"></canvas>
+<div class="hud" aria-hidden="true"><span>Slānis <b id="layerNow">0</b> / <b id="layerAll">0</b></span><span>0,2 mm</span><span id="pct">0%</span></div>
 
 <header class="bar">
   <a class="logo" href="#top" aria-label="Parts Unlimited sākums"><span class="mark"></span>unltd</a>
@@ -39,16 +41,7 @@
         <a class="btn ghost" href="#pakalpojumi">Ko mēs darām</a>
       </div>
     </div>
-    <div class="printer">
-      <canvas id="part" aria-label="3D detaļa, kas tiek drukāta slāni pa slānim"></canvas>
-      <div class="hud" aria-hidden="true">
-        <span>Slānis <b id="layerNow">0</b> / <b id="layerAll">0</b></span>
-        <span>0,2 mm</span>
-        <span>215 °C</span>
-        <span id="pct">0%</span>
-      </div>
-      <p class="hint" id="hint">Ritiniet, lai drukātu ↓</p>
-    </div>
+    <p class="hint" id="hint">Ritiniet, lai drukātu ↓</p>
   </div>
 </section>
 
@@ -99,7 +92,7 @@
       <dl class="contact">
         <dt>E-pasts</dt><dd><a href="mailto:contact@unltd.lv">contact@unltd.lv</a></dd>
         <dt>Tālrunis</dt><dd><a href="tel:+37126282737">+371 26282737</a></dd>
-        <dt>Adrese</dt><dd>Siguldas iela 15-47, Liepāja, LV-3416</dd>
+        <dt>Adrese</dt><dd>Brīvības iela 113, Liepāja</dd>
       </dl>
     </div>
     <div class="print"><form class="quote" id="quote">
@@ -126,7 +119,7 @@
     <span><b>SIA Parts Unlimited</b></span>
     <span>Reģ. nr. 40203607028</span>
     <span>PVN LV40203607028</span>
-    <span>Siguldas iela 15-47, Liepāja</span>
+    <span>Brīvības iela 113, Liepāja</span>
   </div>
 </footer>
 
