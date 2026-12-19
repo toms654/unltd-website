@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" data-root="{{root}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+{{previewmeta}}<meta name="description" content="{{desc}}">
+<meta name="theme-color" content="#111315">
+<link rel="canonical" href="{{url}}">
+{{alternates}}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Parts Unlimited">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{desc}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{site}}og/{{lang}}.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ogalt}}">
+<meta property="og:locale" content="{{locale}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{root}}favicon.png" type="image/png" sizes="96x96">
+<link rel="icon" href="{{root}}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{root}}apple-touch-icon.png">
+{{preloads}}
+<link rel="stylesheet" href="{{root}}styles.css">
+<script>{{headscript}}</script>
+<script type="application/ld+json">{{jsonld}}</script>
+</head>
+<body>
+<a class="skip" href="#top" data-t="skip"></a>
+<canvas id="part" aria-hidden="true"></canvas>
+<div class="hud is-hint" id="hud" aria-hidden="true">
+  <span class="h-run"><span data-t="hud.layer"></span> <b id="layerNow">0</b> / <b id="layerAll">0</b><i id="pct">0%</i></span>
+</div>
+
+<header class="bar" id="bar">
+  <a class="logo" href="#top"><span class="mark" aria-hidden="true"></span><span>unltd</span><span class="vh"> Parts Unlimited</span></a>
+  <nav class="nav" id="nav" data-ta="nav.menu">
+    <a href="#services" data-t="nav.services"></a>
+    <a href="#process" data-t="nav.process"></a>
+    <a href="#materials" data-t="mat.h"></a>
+    <a href="#faq" data-t="nav.faq"></a>
+    <a href="#contact" data-t="nav.contact"></a>
+  </nav>
+  <select id="lang" class="lang" data-ta="lang.label">{{langs}}</select>
+  <a class="btn small cta" href="#contact" data-t="cta.start"></a>
+  <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav" data-ta="nav.menu"><span aria-hidden="true"></span></button>
+</header>
+
+<main id="top">
+
+<section class="hero" id="hero">
+  <div class="wrap">
+    <div class="copy">
+      <h1><span class="kicker" data-t="hero.kicker"></span> <span class="hl" data-t="hero.h1"></span></h1>
+      <p class="lead" data-t="hero.lead"></p>
+      <div class="ctas">
+        <a class="btn" href="#contact" data-t="cta.start"></a>
+        <a class="btn ghost" href="#services" data-t="cta.what"></a>
+      </div>
+    </div>
+    <p class="hint" id="hint" aria-hidden="true" data-t="hero.hint"></p>
+    <ul class="stats">
+      <li><b>1–2</b><span data-t="stat.0"></span></li>
+      <li><b>3–5</b><span data-t="stat.1"></span></li>
+      <li><b>325 × 320 × 325</b><span data-t="stat.2"></span></li>
+      <li><b>{{matcount}}</b><span data-t="stat.3"></span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="uses">
+  <div class="wrap">
+    <h2 class="print" data-t="use.h"></h2>
+    <div class="grid">{{uses}}</div>
+  </div>
+</section>
+
+<section class="band alt" id="services">
+  <div class="wrap">
+    <h2 class="print" data-t="svc.h"></h2>
+    <div class="grid">{{services}}</div>
+  </div>
+</section>
+
+<section class="band" id="process">
+  <div class="wrap">
+    <h2 class="print" data-t="proc.h"></h2>
+    <ol class="steps">{{steps}}</ol>
+    <div class="print"><div class="midbox">
+      <div><h2 data-t="mid.h"></h2><p data-t="mid.p"></p></div>
+      <a class="btn" href="#contact" data-t="cta.start"></a>
+    </div></div>
+  </div>
+</section>
+
+<section class="band alt" id="materials">
+  <div class="wrap">
+    <h2 class="print" data-t="mat.h"></h2>
+    <div class="print lede">
+      <p class="big" data-t="mat.sub"></p>
+      <p data-t="mat.machine"></p>
+    </div>
+    <div class="print"><div class="picker" role="group" aria-labelledby="pick-l">
+      <p id="pick-l" data-t="mat.pick"></p>
+      <div class="chips" id="chips">{{chips}}</div>
+    </div></div>
+    <div class="mats" id="mats">{{mats}}</div>
+  </div>
+</section>
+
+<section class="band" id="about">
+  <div class="wrap two">
+    <h2 class="print" data-t="about.h"></h2>
+    <div class="print">
+      <p class="big" data-t="about.p1"></p>
+      <p data-t="about.p2"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="faq">
+  <div class="wrap narrow">
+    <h2 class="print" data-t="faq.h"></h2>
+    <div class="faq">{{faq}}</div>
+  </div>
+</section>
+
+<section class="band" id="contact">
+  <div class="wrap two">
+    <div class="print">
+      <h2 data-t="contact.h"></h2>
+      <p class="big" data-t="contact.p"></p>
+      <dl class="contact">
+        <dt data-t="contact.email"></dt>
+        <dd><a href="mailto:contact@unltd.lv">contact@unltd.lv</a> <button type="button" class="mini" id="copy-mail" data-t="contact.copy"></button></dd>
+        <dt data-t="contact.phone"></dt>
+        <dd><a href="tel:+37126282737">+371&nbsp;26282737</a></dd>
+        <dt data-t="contact.addr"></dt>
+        <dd><span data-t="addr"></span> <a class="mini" href="https://www.google.com/maps/search/?api=1&amp;query=Br%C4%ABv%C4%ABbas+iela+113%2C+Liep%C4%81ja%2C+Latvia" target="_blank" rel="noopener" data-t="contact.map"></a></dd>
+      </dl>
+    </div>
+    <div class="print"><form class="quote" id="quote" action="mailto:contact@unltd.lv" method="post" enctype="text/plain">
+      <div class="drop" id="drop">
+        <input id="q-file" name="file" type="file" accept=".stl,.obj,.3mf,.step,.stp,.pdf,.jpg,.jpeg,.png">
+        <label for="q-file">
+          <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 7 7 15.5v17L24 41l17-8.5v-17z"/><path d="M7 15.5 24 24l17-8.5M24 24v17"/></svg>
+          <strong data-t="drop.t"></strong>
+          <span class="or"><span data-t="drop.or"></span> · <span data-t="drop.types"></span></span>
+        </label>
+      </div>
+      <div class="viewer" id="viewer" hidden>
+        <div class="v-stage" id="v-stage" hidden><canvas id="view" aria-hidden="true"></canvas><span class="v-hint" id="v-hint" data-t="view.drag" aria-hidden="true"></span></div>
+        <div class="v-bar">
+          <b class="v-name" id="v-name"></b>
+          <button type="button" class="mini" id="v-replay" data-t="view.replay" hidden></button>
+          <button type="button" class="mini" id="v-remove" data-t="drop.remove"></button>
+        </div>
+        <dl class="v-stats" id="v-stats" hidden>
+          <div><dt data-t="view.size"></dt><dd id="v-size"></dd></div>
+          <div><dt data-t="view.vol"></dt><dd id="v-vol"></dd></div>
+        </dl>
+        <p class="v-msg" id="v-msg" role="status"></p>
+        <p class="note" id="v-mm" data-t="view.mm" hidden></p>
+      </div>
+      <p class="note lock"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-t="drop.privacy"></span></p>
+      <div class="row r2">
+        <div><label for="q-name" data-t="form.name"></label><input id="q-name" name="name" type="text" required autocomplete="name"></div>
+        <div><label for="q-email" data-t="form.email"></label><input id="q-email" name="email" type="email" required autocomplete="email"></div>
+      </div>
+      <div class="row r3">
+        <div><label for="q-phone" data-t="form.phone"></label><input id="q-phone" name="phone" type="tel" autocomplete="tel"></div>
+        <div><label for="q-qty" data-t="form.qty"></label><input id="q-qty" name="quantity" type="number" min="1" step="1" value="1" inputmode="numeric"></div>
+        <div><label for="q-mat" data-t="form.mat"></label><select id="q-mat" name="material">{{matoptions}}</select></div>
+      </div>
+      <div><label for="q-msg" data-t="form.msg"></label><textarea id="q-msg" name="message" rows="4" required data-tp="form.msgph"></textarea></div>
+      <button class="btn" type="submit" id="q-send" data-t="form.send"></button>
+      <p class="note" id="q-note" data-t="form.note"></p>
+      <div class="send" id="send" role="group" aria-labelledby="send-h" tabindex="-1" hidden>
+        <h3 id="send-h" data-t="send.h"></h3>
+        <p data-t="send.p"></p>
+        <p class="attach" id="send-attach" hidden><span data-t="send.attach"></span> <b id="send-file"></b></p>
+        <div class="send-btns">
+          <a class="btn" id="send-app" href="mailto:contact@unltd.lv" data-t="send.app"></a>
+          <a class="btn ghost" id="send-gmail" href="https://mail.google.com/" target="_blank" rel="noopener">Gmail</a>
+          <button type="button" class="btn ghost" id="send-copy" data-t="send.copy"></button>
+        </div>
+        <p class="note sendto"><span data-t="send.to"></span> <b>contact@unltd.lv</b> <button type="button" class="mini" id="send-copy-mail" data-t="contact.copy"></button></p>
+      </div>
+      <p class="result" id="q-result" role="status" hidden></p>
+    </form></div>
+  </div>
+</section>
+
+<section class="finale" id="finale">
+  <div class="wrap">
+    <div class="fin">
+      <h2 data-t="hud.done"></h2>
+      <p class="big" data-t="fin.p"></p>
+      <a class="btn" href="#contact" data-t="cta.start"></a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <a class="logo" href="#top"><span class="mark" aria-hidden="true"></span><span>unltd</span></a>
+      <p>SIA Parts Unlimited<br><span data-t="foot.reg"></span> 40203607028<br><span data-t="foot.vat"></span> LV40203607028</p>
+    </div>
+    <div>
+      <p><a href="mailto:contact@unltd.lv">contact@unltd.lv</a><br><a href="tel:+37126282737">+371&nbsp;26282737</a><br><span data-t="addr"></span></p>
+    </div>
+    <ul class="f-langs" id="f-langs">{{langlinks}}</ul>
+    <p class="f-note" data-t="foot.privacy"></p>
+  </div>
+</footer>
+
+<nav class="mbar off" id="mbar" data-ta="nav.contact">
+  <a class="btn" href="#contact" data-t="cta.start"></a>
+  <a class="btn ghost call" href="tel:+37126282737" aria-label="+371 26282737"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
+</nav>
+
+<script type="application/json" id="i18n">{{strings}}</script>
+<script src="{{root}}main.js" defer></script>
+{{previewscript}}</body>
+</html>
