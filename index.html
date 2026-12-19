@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parts Unlimited · 3D druka Liepājā</title>
+<meta name="claude:search" content="Website for a 3D printing and prototyping workshop. As the visitor scrolls, a virtual print head builds every section layer by layer, and a 3D part prints in the hero. Dark graphite page with a hot filament-orange accent, services, process, materials, FAQ and a quote request form.">
+<meta name="description" content="SIA Parts Unlimited: 3D druka, 3D modelēšana, reversā inženierija un robotikas prototipi Liepājā.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<header class="bar">
+  <a class="logo" href="#top" aria-label="Parts Unlimited sākums"><span class="mark"></span>unltd</a>
+  <nav>
+    <a href="#par">Par mums</a>
+    <a href="#pakalpojumi">Pakalpojumi</a>
+    <a href="#process">Process</a>
+    <a href="#buj">BUJ</a>
+    <a href="#kontakti">Kontakti</a>
+  </nav>
+  <a class="btn small" href="#kontakti">Sākt projektu</a>
+</header>
+
+<main id="top">
+
+<section class="hero" id="hero">
+  <div class="stage">
+    <div class="copy">
+      <p class="kicker">3D druka · prototipi · Liepāja</p>
+      <h1>Jūsu idejas, uzdrukātas slāni pa slānim.</h1>
+      <p class="lead">No skices līdz gatavai detaļai. Prototipi, robotika, reversā inženierija un mazās sērijas, ar inženiera precizitāti.</p>
+      <div class="ctas">
+        <a class="btn" href="#kontakti">Sākt projektu</a>
+        <a class="btn ghost" href="#pakalpojumi">Ko mēs darām</a>
+      </div>
+    </div>
+    <div class="printer">
+      <canvas id="part" aria-label="3D detaļa, kas tiek drukāta slāni pa slānim"></canvas>
+      <div class="hud" aria-hidden="true">
+        <span>Slānis <b id="layerNow">0</b> / <b id="layerAll">0</b></span>
+        <span>0,2 mm</span>
+        <span>215 °C</span>
+        <span id="pct">0%</span>
+      </div>
+      <p class="hint" id="hint">Ritiniet, lai drukātu ↓</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="par">
+  <div class="wrap two">
+    <h2 class="print">Inženierija, kas sākas ar jautājumu „kam tas jādara?”</h2>
+    <div class="print">
+      <p class="big">Parts Unlimited apvieno inženiera precizitāti ar 3D drukas ātrumu. Mēs būvējam vairāku posmu prototipus, robotikas un mehatronikas projektus, un atjaunojam detaļas, kuras vairs nevar nopirkt.</p>
+      <p>Pirms drukas mēs vienmēr konsultējam: kur detaļa strādās, kādas slodzes un temperatūras tai jāiztur. Tā jūs saņemat detaļu, kas der un kalpo, nevis tikai izskatās pareizi.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="pakalpojumi">
+  <div class="wrap">
+    <h2 class="print">Pakalpojumi</h2>
+    <div class="grid" id="services"></div>
+  </div>
+</section>
+
+<section class="band" id="process">
+  <div class="wrap">
+    <h2 class="print">No faila līdz detaļai rokās</h2>
+    <ol class="steps" id="steps"></ol>
+  </div>
+</section>
+
+<section class="band alt" id="materiali">
+  <div class="wrap">
+    <h2 class="print">Materiāli</h2>
+    <p class="print sub">Materiālu izvēlamies kopā ar jums, pēc tā, kur un kā detaļa strādās.</p>
+    <div class="mats" id="mats"></div>
+  </div>
+</section>
+
+<section class="band" id="buj">
+  <div class="wrap narrow">
+    <h2 class="print">Biežāk uzdotie jautājumi</h2>
+    <div id="faq"></div>
+  </div>
+</section>
+
+<section class="band cta" id="kontakti">
+  <div class="wrap two">
+    <div class="print">
+      <h2>Sāksim jūsu projektu</h2>
+      <p class="big">Atsūtiet failu, skici vai vienkārši aprakstu. Tāmi parasti saņemsiet 1–2 darba dienu laikā.</p>
+      <dl class="contact">
+        <dt>E-pasts</dt><dd><a href="mailto:contact@unltd.lv">contact@unltd.lv</a></dd>
+        <dt>Tālrunis</dt><dd><a href="tel:+37126282737">+371 26282737</a></dd>
+        <dt>Adrese</dt><dd>Siguldas iela 15-47, Liepāja, LV-3416</dd>
+      </dl>
+    </div>
+    <div class="print"><form class="quote" id="quote">
+      <label for="q-name">Vārds</label>
+      <input id="q-name" name="name" required autocomplete="name">
+      <label for="q-email">E-pasts</label>
+      <input id="q-email" name="email" type="email" required autocomplete="email">
+      <label for="q-phone">Tālrunis (nav obligāts)</label>
+      <input id="q-phone" name="phone" type="tel" autocomplete="tel">
+      <label for="q-msg">Kas jums vajadzīgs?</label>
+      <textarea id="q-msg" name="msg" rows="4" required placeholder="Piemēram: 20 korpusi sensoram, PETG, līdz mēneša beigām"></textarea>
+      <label for="q-file">Fails (STL, OBJ, STEP, PDF, JPG)</label>
+      <input id="q-file" name="file" type="file" accept=".stl,.obj,.step,.stp,.pdf,.jpg,.jpeg,.png">
+      <button class="btn" type="submit">Pieprasīt tāmi</button>
+      <p class="note" id="q-note">Poga atver jūsu e-pastu ar sagatavotu vēstuli. Failu pievienojiet vēstulei.</p>
+    </form></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span><b>SIA Parts Unlimited</b></span>
+    <span>Reģ. nr. 40203607028</span>
+    <span>PVN LV40203607028</span>
+    <span>Siguldas iela 15-47, Liepāja</span>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
