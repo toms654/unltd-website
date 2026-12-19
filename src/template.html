@@ -53,13 +53,16 @@
 
 <section class="hero" id="hero">
   <div class="wrap">
-    <div class="copy">
-      <h1><span class="kicker" data-t="hero.kicker"></span> <span class="hl" data-t="hero.h1"></span></h1>
-      <p class="lead" data-t="hero.lead"></p>
-      <div class="ctas">
-        <a class="btn" href="#contact" data-t="cta.start"></a>
-        <a class="btn ghost" href="#services" data-t="cta.what"></a>
+    <div class="first">
+      <div class="copy">
+        <h1><span class="kicker" data-t="hero.kicker"></span> <span class="hl" data-t="hero.h1"></span></h1>
+        <p class="lead" data-t="hero.lead"></p>
+        <div class="ctas">
+          <a class="btn" href="#contact" data-t="cta.start"></a>
+          <a class="btn ghost" href="#services" data-t="cta.what"></a>
+        </div>
       </div>
+      <div class="pv" aria-hidden="true"></div>
     </div>
     <p class="hint" id="hint" aria-hidden="true" data-t="hero.hint"></p>
     <ul class="stats">
@@ -77,6 +80,8 @@
     <div class="grid">{{uses}}</div>
   </div>
 </section>
+
+{{peek}}
 
 <section class="band alt" id="services">
   <div class="wrap">
@@ -96,6 +101,8 @@
   </div>
 </section>
 
+{{peek}}
+
 <section class="band alt" id="materials">
   <div class="wrap">
     <h2 class="print" data-t="mat.h"></h2>
@@ -110,6 +117,8 @@
     <div class="mats" id="mats">{{mats}}</div>
   </div>
 </section>
+
+{{peek}}
 
 <section class="band" id="about">
   <div class="wrap two">
@@ -201,6 +210,7 @@
       <p class="big" data-t="fin.p"></p>
       <a class="btn" href="#contact" data-t="cta.start"></a>
     </div>
+    <div class="pv" aria-hidden="true"></div>
   </div>
 </section>
 

@@ -57,7 +57,19 @@ const blocks = {
   matoptions: `<option value="" data-t="form.matauto"></option>` +
     mats.filter(m => m[0] !== 'sup').map(([k, name]) => name ? `<option>${name}</option>` : `<option value="Resin" data-t="mat.${k}.t"></option>`).join(''),
   faq: FAQ_ORDER.map(i =>
-    `<div class="print"><details><summary data-t="faq.${i}.q"></summary><p data-t="faq.${i}.a"></p></details></div>`).join('\n      ')
+    `<div class="print"><details><summary data-t="faq.${i}.q"></summary><p data-t="faq.${i}.a"></p></details></div>`).join('\n      '),
+  // a clear look at the part between sections, with a readout of what is printing; the numbers are filled in by main.js
+  peek: `<div class="peek" aria-hidden="true">
+  <div class="wrap">
+    <div class="ro">
+      <p class="ro-k" data-t="peek.now"></p>
+      <p class="ro-n" data-t="peek.name"></p>
+      <p class="ro-p"><b class="ro-pct">0%</b><span><span data-t="hud.layer"></span> <b class="ro-now">0</b> / <b class="ro-all">0</b></span></p>
+      <div class="ro-bar"><i></i></div>
+    </div>
+    <div class="pv"></div>
+  </div>
+</div>`
 };
 
 // strings the scripts need before any language switch
@@ -98,7 +110,7 @@ function page(lang, { preview = false } = {}) {
     langs: LANGS.map(([c, n]) => `<option value="${c}"${c === lang ? ' selected' : ''}>${n}</option>`).join(''),
     langlinks: LANGS.map(([c, n]) => `<li><a href="${root}${c === 'en' ? '' : c + '/'}" hreflang="${hl(c)}" lang="${hl(c)}" data-lang="${c}">${n}</a></li>`).join(''),
     strings: JSON.stringify(Object.fromEntries(JS_KEYS.map(k => [k, nb(t(k))]))).replace(/</g, '\\u003c'),
-    previewmeta: preview ? `<meta name="claude:search" content="Website of a 3D printing and prototyping workshop in Latvia. A technical gear part prints layer by layer in the background as the visitor scrolls, and each section builds up in layers. Visitors can drop a 3D file to see it print and get its size, pick materials by need, and request a quote. Dark graphite page with a filament-orange accent, in eight languages.">\n` : '',
+    previewmeta: preview ? `<meta name="claude:search" content="Website of a 3D printing and prototyping workshop in Latvia. A planetary gear set prints layer by layer as the visitor scrolls, and each section builds up in layers. Visitors can drop a 3D file to see it print and get its size, pick materials by need, and request a quote. Dark graphite page with a filament-orange accent, in eight languages.">\n` : '',
     previewscript: preview ? HOT + '\n' : '',
     ...blocks
   };

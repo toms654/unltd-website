@@ -13,7 +13,7 @@ A plain static site. No framework, no server, no cookies, no third-party request
 | `index.html`, `lv/`, `sv/`, `no/`, `da/`, `fi/`, `is/`, `uk/` | Built pages. Do not edit by hand. |
 | `i18n/*.js` | Built text files for switching language without reloading. |
 | `styles.css` | All styling. |
-| `main.js` | Language switch, sections that print as you scroll, the part that prints in the background, the quote form. |
+| `main.js` | Language switch, sections that print as you scroll, the part that prints as you scroll, the quote form. |
 | `viewer.js`, `mesh-worker.js` | The 3D preview in the quote form: reads STL and OBJ files in the visitor's browser and shows size and volume. |
 | `fonts/` | Self-hosted Space Grotesk and Inter subsets (licences included). |
 | `og/*.jpg` | Share images, one per language. Made by `tools/og.js`. |
@@ -27,7 +27,16 @@ A plain static site. No framework, no server, no cookies, no third-party request
 
 The list of materials lives in `build.js` (`mats`). Each entry has tags that drive the "What does your part have to handle?" picker.
 
-Share images only need rebuilding when the hero headline changes: see the comment at the top of `tools/og.js`.
+Share images only need rebuilding when the hero headline or the printed part changes: see the comment at the top of `tools/og.js`.
+
+## The part that prints as you scroll
+
+A planetary gear set (ring, three planets, sun gear with a pinion on top) is drawn layer by layer on a canvas; how far it has printed follows how far the page is scrolled. The model is a few lines of maths in `main.js` (`slice`), not a 3D file.
+
+- Wide screens (over 860 px): the part is fixed behind the page on the right. It is bright wherever the page is clear and steps back while text lies over it.
+- Narrow screens: the part stands in the page itself, under the hero text, in the three readout blocks and in the finale (the `.pv` boxes).
+- The readout blocks (`{{peek}}` in the template, built in `build.js`) sit between sections and say what is printing. Their texts are `peek.now` and `peek.name` in `src/i18n.js`.
+- With reduced motion switched on in the visitor's system, the part is shown finished and the readout blocks are left out. Without JavaScript there is no part at all, and nothing else is missing.
 
 ## The quote form
 
