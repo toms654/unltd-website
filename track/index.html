@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order tracking | Parts Unlimited</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111315">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="track.css">
+</head>
+<body class="tr">
+<header class="bar">
+  <a class="logo home" href="../"><span class="mark" aria-hidden="true"></span><span>unltd</span><span class="vh"> Parts Unlimited</span></a>
+  <span class="tr-where" data-t="where">Order tracking</span>
+  <select id="lang" class="lang" aria-label="Language">
+    <option value="en">English</option>
+    <option value="lv">Latviešu</option>
+  </select>
+</header>
+
+<main class="tr-main" id="top">
+  <!-- Only shown with the sample or test orders: buttons to try the stages. Never part of a customer's page. -->
+  <section class="demo" id="demo" hidden aria-labelledby="demo-t">
+    <div class="demo-top">
+      <p class="demo-tag" id="demo-t" data-t="demo.t">Demo</p>
+      <p class="demo-p" id="demo-p"></p>
+    </div>
+    <div id="demo-ctl" hidden>
+      <div>
+        <p class="demo-l" id="demo-set" data-t="demo.set">Set the stage of this order</p>
+        <div class="demo-row" id="demo-stages" role="group" aria-labelledby="demo-set"></div>
+      </div>
+      <div>
+        <p class="demo-l" id="demo-hand-l" data-t="demo.hand">Hand-over</p>
+        <div class="demo-row" id="demo-hand" role="group" aria-labelledby="demo-hand-l"></div>
+      </div>
+    </div>
+    <details class="demo-how">
+      <summary data-t="demo.how">How it would work for real</summary>
+      <ol id="demo-steps"></ol>
+    </details>
+  </section>
+
+  <p class="vh" id="live" aria-live="polite"></p>
+
+  <div id="view" class="tr-view">
+    <noscript><section class="tr-card"><h1>Order tracking</h1><p>This page needs JavaScript to show your order. You can also ask us directly: contact@unltd.lv, +371 26282737.</p></section></noscript>
+  </div>
+
+  <p class="tr-fine" data-t="fine">Only people who have this link can open this page. No account, no cookies.</p>
+</main>
+
+<script src="track.js"></script>
+</body>
+</html>
