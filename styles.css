@@ -8,7 +8,7 @@
 /* ---------- base ---------- */
 :root{
   color-scheme:dark;
-  --bg:#111315; --bg2:#181b1e; --card:#14171a; --line:#2b3035; --line2:#3d434a;
+  --bg:#111315; --bg2:#181b1e; --card:#14171a; --line:#2b3035; --line2:#3d434a; --field:#626a73;
   --ink:#f0ece6; --soft:#cfcac3; --mute:#a3a9b0;
   --hot:#ff5a1f; --hot2:#ffb38a; --on-hot:#160b05; --ok:#7fe0a3;
   --gut:clamp(16px,5vw,64px); --r:18px; --layer:6px; --head:"Space Grotesk",Inter,system-ui,sans-serif;
@@ -50,7 +50,7 @@ button,select,input,textarea{font:inherit}
 .nav{display:flex;gap:2px;margin-inline-start:auto}
 .nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 11px;text-decoration:none;color:var(--mute);font-weight:500;border-radius:8px;white-space:nowrap}
 .nav a:hover{color:var(--ink)}
-.lang{min-height:44px;padding:0 10px;border-radius:999px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);font-size:15px;cursor:pointer;max-width:150px}
+.lang{min-height:44px;padding:0 10px;border-radius:999px;background:var(--bg2);color:var(--ink);border:1px solid var(--field);font-size:15px;cursor:pointer;max-width:150px}
 .menu{display:none;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer;padding:0}
 .menu span,.menu span::before,.menu span::after{display:block;width:18px;height:2px;border-radius:2px;background:currentColor;transition:transform .2s,opacity .2s}
 .menu span{position:relative}
@@ -200,7 +200,7 @@ main,.foot{position:relative;z-index:1}
 .contact dd>a:first-child{color:var(--hot2)}
 .quote{display:grid;gap:14px;background:color-mix(in srgb,var(--card) 96%,transparent);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,2.6vw,32px)}
 .quote label{display:block;font-weight:500;font-size:14.5px;margin-bottom:6px;color:var(--soft)}
-.quote input:not([type=file]),.quote textarea,.quote select{width:100%;font-size:16px;line-height:1.5;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:52px}
+.quote input:not([type=file]),.quote textarea,.quote select{width:100%;font-size:16px;line-height:1.5;color:var(--ink);background:var(--bg2);border:1px solid var(--field);border-radius:12px;padding:12px 14px;min-height:52px}
 .quote textarea{display:block;resize:vertical;min-height:112px}
 .quote input:not([type=file]):focus,.quote textarea:focus,.quote select:focus{border-color:var(--hot);outline:none;box-shadow:0 0 0 3px rgba(255,90,31,.28)}
 .quote ::placeholder{color:#868d95}
@@ -216,7 +216,7 @@ main,.foot{position:relative;z-index:1}
 .lock svg{flex:none;margin-top:2px}
 .drop{position:relative}
 .drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.drop label{display:grid;justify-items:center;gap:6px;margin:0;padding:22px 16px;text-align:center;border:1.5px dashed #4a5058;border-radius:16px;background:var(--bg2);color:var(--soft);transition:border-color .15s,background .15s}
+.drop label{display:grid;justify-items:center;gap:6px;margin:0;padding:22px 16px;text-align:center;border:1.5px dashed var(--field);border-radius:16px;background:var(--bg2);color:var(--soft);transition:border-color .15s,background .15s}
 .drop svg{color:var(--hot)}
 .drop strong{font:700 19px/1.3 var(--head);color:var(--ink)}
 .drop .or{font-size:14.5px;color:var(--mute)}
