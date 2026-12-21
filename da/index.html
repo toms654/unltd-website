@@ -34,6 +34,7 @@
 <link rel="preload" href="../fonts/grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/inter-lv.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../part.bin" as="fetch" crossorigin>
 <link rel="stylesheet" href="../styles.css">
 <script>(function(){var d=document.documentElement;d.className='js part-wait';if(d.getAttribute('data-root')!=='./')return;var L=["en","lv","sv","no","da","fi","is","uk"],s=null;try{s=localStorage.getItem('unltd-lang')}catch(e){}if(L.indexOf(s)<0){s=null;var n=navigator.languages||[navigator.language||''];for(var i=0;i<n.length&&!s;i++){var c=(n[i]||'').toLowerCase().slice(0,2);if(c==='nb'||c==='nn')c='no';if(L.indexOf(c)>-1)s=c}}if(s&&s!=='en'){d.setAttribute('data-want',s);d.className+=' lang-wait'}})();</script>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://www.unltd.lv/#business","name":"Parts Unlimited","legalName":"SIA Parts Unlimited","url":"https://www.unltd.lv/da/","image":"https://www.unltd.lv/og/da.jpg","logo":"https://www.unltd.lv/apple-touch-icon.png","description":"3D-print, 3D-modellering, reverse engineering og robotprototyper fra Liepāja, Letland. Tilbud inden for 1–2 arbejdsdage, standardordrer på 3–5.","email":"contact@unltd.lv","telephone":"+37126282737","vatID":"LV40203607028","address":{"@type":"PostalAddress","streetAddress":"Brīvības iela 113","addressLocality":"Liepāja","addressCountry":"LV"},"geo":{"@type":"GeoCoordinates","latitude":56.5321295,"longitude":21.0400347},"hasMap":"https://maps.google.com/?cid=12048751967755440925","areaServed":["LV","SE","NO","DK","FI","IS","UA"],"knowsLanguage":["en","lv","sv","nb","da","fi","is","uk"],"makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Prototyper og robotteknik","description":"Store prototyper med mange komponenter, robot- og mekatronikprojekter, fra idé til fungerende model."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"3D-print","description":"Enkelte prototyper og små serier, i det rigtige materiale til hvert emne."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"3D-modellering og design","description":"Vi gør en skitse, tegning eller beskrivelse til en printbar 3D-model."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Reverse engineering","description":"Vi måler et slidt eller udgået emne op, modellerer det og printer et nyt."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Efterbehandling og montage","description":"Slibning, efterbehandling og samling, så emnet kommer klar til brug."}}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Hvad koster det?","acceptedAnswer":{"@type":"Answer","text":"Det afhænger af størrelse, materiale og printtid. Send filen eller en beskrivelse, så får du som regel en pris inden for 1–2 arbejdsdage."}},{"@type":"Question","name":"Jeg har kun en idé eller en ødelagt del. Er det nok?","acceptedAnswer":{"@type":"Answer","text":"Ja. Vi modellerer ud fra en skitse, en tegning, en beskrivelse eller selve delen og printer den derefter."}},{"@type":"Question","name":"Hvilke filer modtager I?","acceptedAnswer":{"@type":"Answer","text":"Til print: .STL, .OBJ eller .STEP. Ingen model endnu? Send en skitse, tegning (PDF) eller et foto (JPG), så modellerer vi den."}},{"@type":"Question","name":"Hvordan bestiller jeg?","acceptedAnswer":{"@type":"Answer","text":"Brug formularen på denne side, skriv til contact@unltd.lv eller ring på +371 26282737. Fortæl, hvad du har brug for, og vedhæft en fil eller skitse, hvis du har en."}},{"@type":"Question","name":"Hvor hurtigt får jeg et tilbud?","acceptedAnswer":{"@type":"Answer","text":"Som regel inden for 1–2 arbejdsdage."}},{"@type":"Question","name":"Hvor lang tid tager en ordre?","acceptedAnswer":{"@type":"Answer","text":"Standardordrer er klar på 3–5 arbejdsdage. Ved større projekter aftaler vi en tidsplan sammen."}},{"@type":"Question","name":"Hvor stort kan et emne være?","acceptedAnswer":{"@type":"Answer","text":"Op til 325 × 320 × 325 mm i ét stykke. Har du brug for noget større, så skriv til os, og vi ser på mulighederne sammen."}},{"@type":"Question","name":"Kan ét emne kombinere to materialer eller farver?","acceptedAnswer":{"@type":"Answer","text":"Ja. Vores printer har to dyser, så ét emne kan kombinere to materialer eller farver, for eksempel en stiv krop med et blødt greb."}},{"@type":"Question","name":"Hvordan vælger jeg materiale?","acceptedAnswer":{"@type":"Answer","text":"Vi spørger, hvor emnet skal bruges: belastning, temperatur, fugt, fleksibilitet. Så anbefaler vi det bedste valg, fx PLA, PETG, ABS eller TPU."}}]}]</script>
@@ -100,7 +101,7 @@
   <div class="wrap">
     <div class="ro">
       <p class="ro-k" data-t="peek.now">Printes nu</p>
-      <p class="ro-n" data-t="peek.name">Droneramme</p>
+      <p class="ro-n" data-t="peek.name">Kabinet</p>
       <p class="ro-p"><b class="ro-pct">0%</b><span><span data-t="hud.layer">Lag</span> <b class="ro-now">0</b> / <b class="ro-all">0</b></span></p>
       <div class="ro-bar"><i></i></div>
     </div>
@@ -138,7 +139,7 @@
   <div class="wrap">
     <div class="ro">
       <p class="ro-k" data-t="peek.now">Printes nu</p>
-      <p class="ro-n" data-t="peek.name">Droneramme</p>
+      <p class="ro-n" data-t="peek.name">Kabinet</p>
       <p class="ro-p"><b class="ro-pct">0%</b><span><span data-t="hud.layer">Lag</span> <b class="ro-now">0</b> / <b class="ro-all">0</b></span></p>
       <div class="ro-bar"><i></i></div>
     </div>
@@ -178,7 +179,7 @@
   <div class="wrap">
     <div class="ro">
       <p class="ro-k" data-t="peek.now">Printes nu</p>
-      <p class="ro-n" data-t="peek.name">Droneramme</p>
+      <p class="ro-n" data-t="peek.name">Kabinet</p>
       <p class="ro-p"><b class="ro-pct">0%</b><span><span data-t="hud.layer">Lag</span> <b class="ro-now">0</b> / <b class="ro-all">0</b></span></p>
       <div class="ro-bar"><i></i></div>
     </div>

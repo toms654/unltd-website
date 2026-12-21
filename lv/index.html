@@ -35,6 +35,7 @@
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/inter-lv.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/grotesk-lv.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../part.bin" as="fetch" crossorigin>
 <link rel="stylesheet" href="../styles.css">
 <script>(function(){var d=document.documentElement;d.className='js part-wait';if(d.getAttribute('data-root')!=='./')return;var L=["en","lv","sv","no","da","fi","is","uk"],s=null;try{s=localStorage.getItem('unltd-lang')}catch(e){}if(L.indexOf(s)<0){s=null;var n=navigator.languages||[navigator.language||''];for(var i=0;i<n.length&&!s;i++){var c=(n[i]||'').toLowerCase().slice(0,2);if(c==='nb'||c==='nn')c='no';if(L.indexOf(c)>-1)s=c}}if(s&&s!=='en'){d.setAttribute('data-want',s);d.className+=' lang-wait'}})();</script>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://www.unltd.lv/#business","name":"Parts Unlimited","legalName":"SIA Parts Unlimited","url":"https://www.unltd.lv/lv/","image":"https://www.unltd.lv/og/lv.jpg","logo":"https://www.unltd.lv/apple-touch-icon.png","description":"3D druka (3D printēšana), 3D modelēšana, reversā inženierija un robotikas prototipi Liepājā. Tāme 1–2 darba dienās, pasūtījumi 3–5 darba dienās.","email":"contact@unltd.lv","telephone":"+37126282737","vatID":"LV40203607028","address":{"@type":"PostalAddress","streetAddress":"Brīvības iela 113","addressLocality":"Liepāja","addressCountry":"LV"},"geo":{"@type":"GeoCoordinates","latitude":56.5321295,"longitude":21.0400347},"hasMap":"https://maps.google.com/?cid=12048751967755440925","areaServed":["LV","SE","NO","DK","FI","IS","UA"],"knowsLanguage":["en","lv","sv","nb","da","fi","is","uk"],"makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Prototipi un robotika","description":"Lieli, vairāku komponentu prototipi, robotikas un mehatronikas projekti, no idejas līdz strādājošam modelim."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"3D druka","description":"3D printēšana atsevišķiem prototipiem un mazām sērijām, ar pareizi izvēlētu materiālu katrai detaļai."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"3D modelēšana un dizains","description":"Pārvēršam skici, rasējumu vai aprakstu drukājamā 3D modelī."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Reversā inženierija","description":"Izmērām nolietotu vai vairs nepieejamu detaļu, uzmodelējam un izdrukājam no jauna."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Pēcapstrāde un montāža","description":"Slīpēšana, apstrāde un salikšana, lai detaļa nonāk pie jums gatava lietošanai."}}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Cik tas maksā?","acceptedAnswer":{"@type":"Answer","text":"Cena atkarīga no izmēra, materiāla un drukas laika. Atsūtiet failu vai aprakstu, un izmaksu aprēķinu parasti nosūtām 1–2 darba dienu laikā."}},{"@type":"Question","name":"Man ir tikai ideja vai salūzusi detaļa. Vai ar to pietiek?","acceptedAnswer":{"@type":"Answer","text":"Jā. Modelējam pēc skices, rasējuma, apraksta vai pašas detaļas un pēc tam to izdrukājam."}},{"@type":"Question","name":"Kādus failus jūs pieņemat?","acceptedAnswer":{"@type":"Answer","text":"Drukai der .STL, .OBJ vai .STEP faili. Ja modeļa vēl nav, atsūtiet skici, rasējumu (PDF) vai fotogrāfiju (JPG), un mēs to uzmodelēsim."}},{"@type":"Question","name":"Kā veikt pasūtījumu?","acceptedAnswer":{"@type":"Answer","text":"Izmantojiet formu šajā lapā, rakstiet uz contact@unltd.lv vai zvaniet +371 26282737. Pastāstiet, kas jums vajadzīgs, un pievienojiet failu vai skici, ja tāda ir."}},{"@type":"Question","name":"Cik ātri saņemšu tāmi?","acceptedAnswer":{"@type":"Answer","text":"Parasti 1–2 darba dienu laikā."}},{"@type":"Question","name":"Cik ilgi jāgaida gatavs pasūtījums?","acceptedAnswer":{"@type":"Answer","text":"Standarta pasūtījumi ir gatavi 3–5 darba dienās. Lielākiem projektiem grafiku saskaņojam individuāli."}},{"@type":"Question","name":"Cik liela var būt detaļa?","acceptedAnswer":{"@type":"Answer","text":"Līdz 325 × 320 × 325 mm vienā gabalā. Ja vajag lielāku, uzrakstiet mums, un kopā izskatīsim iespējas."}},{"@type":"Question","name":"Vai vienā detaļā var apvienot divus materiālus vai krāsas?","acceptedAnswer":{"@type":"Answer","text":"Jā. Mūsu printerim ir divas sprauslas, tāpēc vienā detaļā var apvienot divus materiālus vai krāsas, piemēram, cietu korpusu ar mīkstu rokturi."}},{"@type":"Question","name":"Kā izvēlēties materiālu?","acceptedAnswer":{"@type":"Answer","text":"Mēs pajautāsim, kur detaļa strādās: slodze, temperatūra, mitrums, elastība. Pēc tam ieteiksim piemērotāko, piemēram, PLA, PETG, ABS vai TPU."}}]}]</script>
@@ -101,7 +102,7 @@
   <div class="wrap">
     <div class="ro">
       <p class="ro-k" data-t="peek.now">Notiek druka</p>
-      <p class="ro-n" data-t="peek.name">Drona rāmis</p>
+      <p class="ro-n" data-t="peek.name">Korpuss</p>
       <p class="ro-p"><b class="ro-pct">0%</b><span><span data-t="hud.layer">Slānis</span> <b class="ro-now">0</b> / <b class="ro-all">0</b></span></p>
       <div class="ro-bar"><i></i></div>
     </div>
@@ -139,7 +140,7 @@
   <div class="wrap">
     <div class="ro">
       <p class="ro-k" data-t="peek.now">Notiek druka</p>
-      <p class="ro-n" data-t="peek.name">Drona rāmis</p>
+      <p class="ro-n" data-t="peek.name">Korpuss</p>
       <p class="ro-p"><b class="ro-pct">0%</b><span><span data-t="hud.layer">Slānis</span> <b class="ro-now">0</b> / <b class="ro-all">0</b></span></p>
       <div class="ro-bar"><i></i></div>
     </div>
@@ -179,7 +180,7 @@
   <div class="wrap">
     <div class="ro">
       <p class="ro-k" data-t="peek.now">Notiek druka</p>
-      <p class="ro-n" data-t="peek.name">Drona rāmis</p>
+      <p class="ro-n" data-t="peek.name">Korpuss</p>
       <p class="ro-p"><b class="ro-pct">0%</b><span><span data-t="hud.layer">Slānis</span> <b class="ro-now">0</b> / <b class="ro-all">0</b></span></p>
       <div class="ro-bar"><i></i></div>
     </div>

@@ -14,6 +14,7 @@ A plain static site. No framework, no server, no cookies, no third-party request
 | `i18n/*.js` | Built text files for switching language without reloading. |
 | `styles.css` | All styling. |
 | `main.js` | Language switch, sections that print as you scroll, the part that prints as you scroll, the quote form. |
+| `part.bin` | The layers of the part that prints as you scroll. Made by `tools/part-layers.py`. |
 | `viewer.js`, `mesh-worker.js` | The 3D preview in the quote form: reads STL and OBJ files in the visitor's browser and shows size and volume. |
 | `fonts/` | Self-hosted Space Grotesk and Inter subsets (licences included). |
 | `og/*.jpg` | Share images, one per language. Made by `tools/og.js`. |
@@ -31,7 +32,7 @@ Share images only need rebuilding when the hero headline or the printed part cha
 
 ## The part that prints as you scroll
 
-An organic drone frame (four motor mounts, bone-like struts rising to a centre ring) is drawn layer by layer on a canvas; how far it has printed follows how far the page is scrolled. The model is maths in `main.js`, not a 3D file: struts and discs are blended into a height map, and `slice` traces the outline of one layer on a grid.
+One of our own designs (a housing, `Main Body_L_REV1`) is drawn layer by layer on a canvas; how far it has printed follows how far the page is scrolled. The browser only draws: `part.bin` holds the outline of every layer, sliced ahead of time from the STL by `tools/part-layers.py` (see the top of that file for how to run it, and `--turn` for the angle; the current file is made with `--turn 160`). The STL itself is not in this repository.
 
 - Wide screens (over 860 px): the part is fixed behind the page on the right. It is bright wherever the page is clear and steps back while text lies over it.
 - Narrow screens: the part stands in the page itself, under the hero text, in the three readout blocks and in the finale (the `.pv` boxes).

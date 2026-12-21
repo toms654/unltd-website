@@ -188,11 +188,9 @@ function measure() {
   layoutPart();
 }
 
-/* ---------- background part: an organic drone frame, printed in place ---------- */
-// A quadcopter frame in the style of generative design: four motor mounts, bone-like struts that rise towards a
-// centre ring, lens-shaped openings. The model is a set of rounded struts and discs blended into one height map.
-// A layer is the outline of that map at one height, traced on a grid. So the low mounts finish first and the print
-// draws in towards the centre while the page scrolls.
+/* ---------- background part: one of our own designs, printed in place ---------- */
+// The part comes from a real STL file. tools/part-layers.py slices it ahead of time into part.bin: the outlines of
+// every layer, so the browser only draws. The print starts on the floor and rises layer by layer while the page scrolls.
 // Nothing is redrawn that has not changed:
 //   cache  = all layers printed so far, lit from the upper left, with checkpoints behind it so scrolling back up is cheap too
 //   stage  = plate + outline of the finished part + cache + the glow of the newest layers, redrawn only when a layer is added or removed
@@ -210,143 +208,30 @@ $('layerAll').textContent = L;
 D.querySelectorAll('.ro-all').forEach(el => { el.textContent = L; });
 
 const TAU = Math.PI * 2, TILT = 0.55, PAD = 26, PLATE = 1.13;
-const ZS = 0.15;                                               // height of the finished part on screen, in part radii
-// The model. Sizes are in part radii, heights run from 0 to 1.
-const GN = small ? 150 : 210, GX = 1.12, GS = 2 * GX / (GN - 1);     // grid: points per side, half its width, spacing
-const SOFT = 0.016;                                            // how far struts melt into each other where they meet
-const fS = new Float64Array(GN * GN), fH = new Float64Array(GN * GN), fE = new Float64Array(GN * GN);
-const fD = new Float32Array(GN * GN), fHole = new Float32Array(GN * GN).fill(1);
-const ROT = 0.3, rc = Math.cos(ROT), rs = Math.sin(ROT);       // the frame is turned a little towards the viewer
-const turn = (x, y) => [x * rc - y * rs, x * rs + y * rc];
-const node = v => clamp(Math.round((v + GX) / GS), 0, GN - 1);
-// one strut from a to b; radius r, height h and how far its edge is rounded e change along it
-const tV = new Float32Array(GN * GN).fill(-9), tH = new Float32Array(GN * GN), tE = new Float32Array(GN * GN), hit = [];
-function strut(ax, ay, bx, by, r0, r1, h0, h1, e0, e1, open) {
-  [ax, ay] = turn(ax, ay); [bx, by] = turn(bx, by);
-  const m = Math.max(r0, r1) + 4 * SOFT, dx = bx - ax, dy = by - ay, ll = dx * dx + dy * dy || 1e-9;
-  const i0 = node(Math.min(ax, bx) - m), i1 = node(Math.max(ax, bx) + m), j0 = node(Math.min(ay, by) - m), j1 = node(Math.max(ay, by) + m);
-  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-    const x = i * GS - GX - ax, y = j * GS - GX - ay, t = clamp((x * dx + y * dy) / ll);
-    const v = (r0 + (r1 - r0) * t - Math.hypot(x - dx * t, y - dy * t)) / SOFT;
-    const n = j * GN + i;
-    if (v < -4 || v <= tV[n]) continue;
-    if (tV[n] === -9) hit.push(n);
-    tV[n] = v; tH[n] = h0 + (h1 - h0) * t; tE[n] = e0 + (e1 - e0) * t;
+let ZS = 0;                       // height of the finished part on screen, in part radii (from part.bin)
+let src = null;                   // the sliced layers: per layer its outlines, x and y in part radii, y towards the viewer
+// part.bin (see tools/part-layers.py), little-endian int16: layer count, height x 10000, then per layer the number of
+// outlines and per outline its point count and points x 30000. Solids first, the largest leading, then the holes.
+const partReady = fetch(asset('part.bin')).then(r => (r.ok ? r.arrayBuffer() : Promise.reject())).then(buf => {
+  const a = new Int16Array(buf), n = a[0], out = [];
+  let i = 2;
+  for (let k = 0; k < n; k++) {
+    const cs = [];
+    for (let m = a[i++]; m > 0; m--) { const p = a[i++]; cs.push(Float32Array.from(a.subarray(i, i + 2 * p), v => v / 30000)); i += 2 * p; }
+    out.push(cs);
   }
-  if (!open) done();
-}
-// the pieces of one bone do not add up; different bones and discs melt together
-function done() {
-  for (const n of hit) { const w = Math.exp(tV[n]); fS[n] += w; fH[n] += w * tH[n]; fE[n] += w * tE[n]; tV[n] = -9; }
-  hit.length = 0;
-}
-const disc = (x, y, r, h, e) => strut(x, y, x, y, r, r, h, h, e, e);
-// a curved strut: from a to b, bent towards c
-function bone(a, c, b, r0, r1, h0, h1, lift) {
-  const n = 12, at = t => [(1 - t) * (1 - t) * a[0] + 2 * t * (1 - t) * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * t * (1 - t) * c[1] + t * t * b[1]];
-  const rr = t => r0 + (r1 - r0) * t, hh = t => h0 + (h1 - h0) * t + (lift || 0) * 4 * t * (1 - t);
-  for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, p = at(t0), q = at(t1); strut(p[0], p[1], q[0], q[1], rr(t0), rr(t1), hh(t0), hh(t1), rr(t0) * 0.5, rr(t1) * 0.5, true); }
-  done();
-  return at;
-}
-function hole(x, y, r) {
-  [x, y] = turn(x, y);
-  for (let j = node(y - r - 0.04); j <= node(y + r + 0.04); j++) for (let i = node(x - r - 0.04); i <= node(x + r + 0.04); i++) {
-    const n = j * GN + i; fHole[n] = Math.min(fHole[n], Math.hypot(i * GS - GX - x, j * GS - GX - y) - r);
-  }
-}
-const PX = 0.78, PY = 0.56, BX = 0.2;                           // a motor mount, and a corner of the centre ring
-const H_PAD = 0.24;
-for (const sx of [-1, 1]) {
-  for (const sy of [-1, 1]) {
-    const P = [PX * sx, PY * sy];
-    disc(P[0], P[1], 0.125, H_PAD, 0.022);                                           // motor mount
-    hole(P[0], P[1], 0.042);
-    for (let q = 0; q < 4; q++) hole(P[0] + Math.cos(q * TAU / 4 + 0.785) * 0.083, P[1] + Math.sin(q * TAU / 4 + 0.785) * 0.083, 0.016);
-    disc(BX * sx, BX * sy, 0.062, 1, 0.02);                                          // post of the centre ring
-    hole(BX * sx, BX * sy, 0.022);
-    // an arm: two bones with a lens between them, and a brace across
-    const b1 = bone([0.25 * sx, 0.15 * sy], [0.56 * sx, 0.21 * sy], P, 0.03, 0.036, 0.82, 0.3, 0.06);
-    const b2 = bone([0.15 * sx, 0.25 * sy], [0.41 * sx, 0.5 * sy], P, 0.03, 0.036, 0.82, 0.3, 0.06);
-    const m1 = b1(0.45), m2 = b2(0.45);
-    strut(m1[0], m1[1], m2[0], m2[1], 0.021, 0.021, 0.5, 0.5, 0.011, 0.011);
-  }
-  // the rim between two mounts curves inwards; a rib ties it to the centre ring
-  bone([PX * sx, -PY], [0.4 * sx, 0], [PX * sx, PY], 0.031, 0.031, 0.3, 0.3, 0.12);
-  bone([-PX, PY * sx], [0, 0.27 * sx], [PX, PY * sx], 0.031, 0.031, 0.3, 0.3, 0.12);
-  strut(0.59 * sx, 0, 0.25 * sx, 0, 0.026, 0.028, 0.42, 0.86, 0.013, 0.014);
-  strut(0, 0.415 * sx, 0, 0.25 * sx, 0.026, 0.028, 0.42, 0.86, 0.013, 0.014);
-  bone([BX * sx, -BX], [0.262 * sx, 0], [BX * sx, BX], 0.031, 0.031, 0.88, 0.88);    // centre ring
-  bone([-BX, BX * sx], [0, 0.262 * sx], [BX, BX * sx], 0.031, 0.031, 0.88, 0.88);
-}
-for (let n = 0; n < GN * GN; n++) {
-  const s = fS[n], i = n % GN, j = (n - i) / GN;
-  if (!s || !i || !j || i === GN - 1 || j === GN - 1) { fD[n] = -1; fH[n] = 1; continue; }
-  fD[n] = SOFT * Math.log(s); fH[n] /= s; fE[n] /= s;
-}
+  ZS = a[1] / 10000; src = out;
+}).catch(() => {});
 
-// the outlines of layer k: solid parts first, the largest leading (the nozzle is shown on that one), then the holes
-const phi = new Float32Array(GN * GN), nxt = new Int32Array(2 * GN * GN), vx = new Float32Array(2 * GN * GN), vy = new Float32Array(2 * GN * GN);
-const WALLF = 0.4;                                             // the lower part of every strut is a straight wall, above it the top is rounded
+// the outlines of layer k, with their areas: positive for solids, negative for holes
 function slice(k) {
-  const z = (k + 0.5) / L * 0.985;
-  for (let n = 0; n < GN * GN; n++) {
-    const d = fD[n];
-    if (d < -0.5) { phi[n] = -1; continue; }
-    const h = fH[n], q = z / h, u = (q - WALLF) / (1 - WALLF);
-    const t = q <= WALLF ? 0 : q >= 1 ? 1 : 1 - Math.sqrt(1 - u * u);
-    phi[n] = Math.min(d - fE[n] * t, (h - z) * 1.2, fHole[n]);
-  }
-  nxt.fill(-1);
-  const starts = [];
-  // a point where the outline crosses the grid line from node a to node b
-  const cut = (a, b, id) => { const t = phi[a] / (phi[a] - phi[b]); vx[id] = (a % GN + (b - a === 1 ? t : 0)) * GS - GX; vy[id] = (((a / GN) | 0) + (b - a === 1 ? 0 : t)) * GS - GX; return id; };
-  for (let j = 0; j < GN - 1; j++) for (let i = 0; i < GN - 1; i++) {
-    const a = j * GN + i, b = a + 1, c = a + GN + 1, d = a + GN;
-    const m = (phi[a] > 0) | (phi[b] > 0) << 1 | (phi[c] > 0) << 2 | (phi[d] > 0) << 3;
-    if (!m || m === 15) continue;
-    const S = 2 * a, E = 2 * b + 1, N = 2 * d, W = 2 * a + 1;                       // the four sides of the cell (y grows towards the viewer)
-    const link = (from, to) => { nxt[from] = to; starts.push(from); };
-    // the solid lies to the left of the way the outline runs
-    switch (m) {
-      case 1: link(cut(a, b, S), cut(a, d, W)); break;
-      case 2: link(cut(b, c, E), cut(a, b, S)); break;
-      case 4: link(cut(d, c, N), cut(b, c, E)); break;
-      case 8: link(cut(a, d, W), cut(d, c, N)); break;
-      case 3: link(cut(b, c, E), cut(a, d, W)); break;
-      case 6: link(cut(d, c, N), cut(a, b, S)); break;
-      case 12: link(cut(a, d, W), cut(b, c, E)); break;
-      case 9: link(cut(a, b, S), cut(d, c, N)); break;
-      case 14: link(cut(a, d, W), cut(a, b, S)); break;
-      case 13: link(cut(a, b, S), cut(b, c, E)); break;
-      case 11: link(cut(b, c, E), cut(d, c, N)); break;
-      case 7: link(cut(d, c, N), cut(a, d, W)); break;
-      case 5: link(cut(a, b, S), cut(a, d, W)); link(cut(d, c, N), cut(b, c, E)); break;
-      default: link(cut(b, c, E), cut(a, b, S)); link(cut(a, d, W), cut(d, c, N));
-    }
-  }
-  const out = [], TOL = small ? 0.0022 : 0.0016;
-  for (const s of starts) {
-    if (nxt[s] < 0) continue;
-    const raw = [];
-    for (let e = s; e >= 0 && nxt[e] >= 0;) { raw.push(vx[e], vy[e]); const f = nxt[e]; nxt[e] = -1; e = f; }
-    const n = raw.length >> 1;
-    if (n < 4) continue;
-    // drop points that sit on the line between their neighbours
-    const p = [raw[0], raw[1]];
-    for (let i = 1; i < n; i++) {
-      const ax = p[p.length - 2], ay = p[p.length - 1], j = (i + 1) % n, bx = raw[2 * j] - ax, by = raw[2 * j + 1] - ay, len = Math.hypot(bx, by);
-      if (len > 0.07 || Math.abs((raw[2 * i] - ax) * by - (raw[2 * i + 1] - ay) * bx) > TOL * len) p.push(raw[2 * i], raw[2 * i + 1]);
-    }
-    const m = p.length >> 1;
-    if (m < 3) continue;
-    let area = 0;
-    for (let i = 0; i < m; i++) { const j = (i + 1) % m; area += p[2 * i] * p[2 * j + 1] - p[2 * j] * p[2 * i + 1]; }
-    area /= 2;
-    if (Math.abs(area) > 3e-5) out.push({ p: new Float32Array(p), area });
-  }
-  out.sort((a, b) => (b.area > 0) - (a.area > 0) || Math.abs(b.area) - Math.abs(a.area));
-  return { cs: out.map(o => o.p), deep: out.map(o => o.area > 0 ? 1 : o.area < -0.01 ? 0.9 : 0.6), area: out.reduce((s, o) => s + o.area, 0) };
+  const cs = src[Math.min(src.length - 1, Math.floor((k + 0.5) * src.length / L))];
+  const areas = cs.map(c => {
+    let s = 0;
+    for (let i = 0, n = c.length >> 1; i < n; i++) { const j = (i + 1) % n; s += c[2 * i] * c[2 * j + 1] - c[2 * j] * c[2 * i + 1]; }
+    return s / 2;
+  });
+  return { cs, deep: areas.map(a => (a > 0 ? 1 : a < -0.01 ? 0.9 : 0.6)), area: areas.reduce((s, a) => s + a, 0) };
 }
 const layers = new Array(L);       // computed when the print first reaches them
 const layer = k => layers[k] || (layers[k] = Object.assign(slice(k), { gen: -1, path: null, walls: null, bins: null, flat: -1 }));
@@ -439,18 +324,18 @@ const wipe = (c, x) => { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.w
 // Size and place the canvas around the part only, so each frame repaints a small area instead of the whole screen.
 function layoutPart() {
   const W = M.W, H = M.H;
-  if (!W || !H) return;
+  if (!W || !H || !src) return;
   const wide = W > 860;
   let R, cxv, topv;
-  const height = r => r * 2 * PLATE * TILT + 8;
+  const height = r => r * (2 * PLATE * TILT + ZS) + 8;
   if (wide) {
     const a0 = 82, a1 = Math.min(H, M.stats || H) - 46;                       // between the header and the facts strip, with room for the hint
     const room = W - 8 - (M.copyR + 10);
-    R = clamp(Math.min(W * 0.22, (a1 - a0) / 1.3, room / (2 * PLATE)), 110, 360);
+    R = clamp(Math.min(W * 0.22, (a1 - a0) / (2 * PLATE * TILT + ZS + 0.06), room / (2 * PLATE)), 110, 360);
     cxv = Math.min(W - 8 - R * PLATE, Math.max(M.copyR + 10 + R * PLATE, W * 0.73));
     topv = Math.max(a0, a0 + (a1 - a0 - height(R)) / 2);
   } else {
-    R = Math.min(W * 0.43, H * 0.3);
+    R = Math.min(W * 0.43, H * 0.6 / (2 * PLATE * TILT + ZS));
     cxv = W / 2;
     topv = 0;                                                                  // stands in the page: see place()
   }
@@ -468,7 +353,7 @@ function layoutPart() {
   const key = [wide, Math.round(R), Math.round(cxv), Math.round(topv), d.toFixed(2)].join();
   if (geo && geo.key === key) return;
   dpr = d; gen++;
-  geo = { key, wide, R, tall: R * ZS, dz: R * ZS / L, cx: cw / 2, base: PAD + R * PLATE * TILT + 2, partH, top: topv, mid: cxv };
+  geo = { key, wide, R, tall: R * ZS, dz: R * ZS / L, cx: cw / 2, base: PAD + R * (PLATE * TILT + ZS) + 2, partH, top: topv, mid: cxv };
   for (const c of [cv, plateC, ghostC, cache, stageC]) { c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); }
   for (const m of marks.concat(anchors)) { m.at = -1; m.c.width = m.c.height = 0; }   // sized when first used
   st.width = cw + 'px'; st.height = ch + 'px';
@@ -595,7 +480,7 @@ function drawPart(y, vh) {
     // is clear, and steps back only while text with nothing solid behind it passes over it.
     away = clamp(y / (M.H * 0.6));
     const near = clamp((y + vh - M.finale) / (vh * 0.5));
-    const x0 = geo.mid - R * 0.95, x1 = geo.mid + R * 0.95, y0 = y + geo.top + R * (PLATE * TILT - 0.5), y1 = y + geo.top + R * (PLATE * TILT + 0.46);
+    const x0 = geo.mid - R * 0.95, x1 = geo.mid + R * 0.95, y0 = y + geo.top + R * (PLATE - 1) * TILT, y1 = y + geo.top + R * (PLATE * TILT + ZS + TILT);
     let cover = 0;
     for (const b of bare) if (b[1] > x0 && b[0] < x1) cover = Math.max(cover, Math.min(b[3], y1) - Math.max(b[2], y0));
     const dim = cover > 4 ? 0.34 : 1;                        // the change itself is eased in CSS
@@ -713,8 +598,8 @@ function showPart() {
   };
   requestAnimationFrame(step);
 }
-heroFonts().then(showPart);
-setTimeout(showPart, 700);
+Promise.all([heroFonts(), partReady]).then(showPart);
+setTimeout(() => partReady.then(showPart), 700);
 
 /* ---------- quote form: drop a file, see it print, send the request ---------- */
 const form = $('quote'), drop = $('drop'), fileIn = $('q-file'), viewerEl = $('viewer'), stage = $('v-stage');

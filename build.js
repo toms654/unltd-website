@@ -105,7 +105,7 @@ function page(lang, { preview = false } = {}) {
     mainEntity: FAQ_ORDER.map(i => ({ '@type': 'Question', name: t(`faq.${i}.q`), acceptedAnswer: { '@type': 'Answer', text: t(`faq.${i}.a`) } }))
   }];
   const preloads = ['grotesk-latin', 'inter-latin', 'inter-lv', ...(lang === 'lv' ? ['grotesk-lv'] : []), ...(lang === 'uk' ? ['inter-cyrillic'] : [])]
-    .map(f => `<link rel="preload" href="${root}fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n');
+    .map(f => `<link rel="preload" href="${root}fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).concat(`<link rel="preload" href="${root}part.bin" as="fetch" crossorigin>`).join('\n');
   const vars = {
     lang, root, site: SITE, matcount: mats.length, title: esc(t('title')), desc: esc(t('desc')), ogalt: esc(t('hero.h1')), url: urlOf(lang), locale: LOCALE[lang], preloads,
     alternates: LANGS.map(([c]) => `<link rel="alternate" hreflang="${hl(c)}" href="${urlOf(c)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${SITE}">`,
@@ -114,7 +114,7 @@ function page(lang, { preview = false } = {}) {
     langs: LANGS.map(([c, n]) => `<option value="${c}"${c === lang ? ' selected' : ''}>${n}</option>`).join(''),
     langlinks: LANGS.map(([c, n]) => `<li><a href="${root}${c === 'en' ? '' : c + '/'}" hreflang="${hl(c)}" lang="${hl(c)}" data-lang="${c}">${n}</a></li>`).join(''),
     strings: JSON.stringify(Object.fromEntries(JS_KEYS.map(k => [k, nb(t(k))]))).replace(/</g, '\\u003c'),
-    previewmeta: preview ? `<meta name="claude:search" content="Website of a 3D printing and prototyping workshop in Latvia. An organic drone frame prints layer by layer as the visitor scrolls, and each section builds up in layers. Visitors can drop a 3D file to see it print and get its size, pick materials by need, and request a quote. Dark graphite page with a filament-orange accent, in eight languages.">\n` : '',
+    previewmeta: preview ? `<meta name="claude:search" content="Website of a 3D printing and prototyping workshop in Latvia. One of the workshop's own part designs, a housing, prints layer by layer as the visitor scrolls, and each section builds up in layers. Visitors can drop a 3D file to see it print and get its size, pick materials by need, and request a quote. Dark graphite page with a filament-orange accent, in eight languages.">\n` : '',
     previewscript: preview ? HOT + '\n' : '',
     analytics: !preview && CF_ANALYTICS_TOKEN ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: CF_ANALYTICS_TOKEN })}'></script>\n` : '',
     ...blocks

@@ -34,6 +34,7 @@
 <link rel="preload" href="../fonts/grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/inter-lv.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../part.bin" as="fetch" crossorigin>
 <link rel="stylesheet" href="../styles.css">
 <script>(function(){var d=document.documentElement;d.className='js part-wait';if(d.getAttribute('data-root')!=='./')return;var L=["en","lv","sv","no","da","fi","is","uk"],s=null;try{s=localStorage.getItem('unltd-lang')}catch(e){}if(L.indexOf(s)<0){s=null;var n=navigator.languages||[navigator.language||''];for(var i=0;i<n.length&&!s;i++){var c=(n[i]||'').toLowerCase().slice(0,2);if(c==='nb'||c==='nn')c='no';if(L.indexOf(c)>-1)s=c}}if(s&&s!=='en'){d.setAttribute('data-want',s);d.className+=' lang-wait'}})();</script>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://www.unltd.lv/#business","name":"Parts Unlimited","legalName":"SIA Parts Unlimited","url":"https://www.unltd.lv/is/","image":"https://www.unltd.lv/og/is.jpg","logo":"https://www.unltd.lv/apple-touch-icon.png","description":"Þrívíddarprentun, þrívíddarlíkanagerð, bakhönnun (reverse engineering) og frumgerðir fyrir vélmenni frá Liepāja í Lettlandi. Tilboð innan 1–2 virkra daga, hefðbundnar pantanir á 3–5.","email":"contact@unltd.lv","telephone":"+37126282737","vatID":"LV40203607028","address":{"@type":"PostalAddress","streetAddress":"Brīvības iela 113","addressLocality":"Liepāja","addressCountry":"LV"},"geo":{"@type":"GeoCoordinates","latitude":56.5321295,"longitude":21.0400347},"hasMap":"https://maps.google.com/?cid=12048751967755440925","areaServed":["LV","SE","NO","DK","FI","IS","UA"],"knowsLanguage":["en","lv","sv","nb","da","fi","is","uk"],"makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Frumgerðir og vélmenni","description":"Stórar frumgerðir úr mörgum hlutum, vélmenna- og mekatróníkverkefni, frá hugmynd að virku líkani."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Þrívíddarprentun","description":"Stakar frumgerðir og litlar seríur, úr réttu efni fyrir hvern hlut."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Þrívíddarlíkanagerð og hönnun","description":"Við breytum skissu, teikningu eða lýsingu í prentanlegt þrívíddarlíkan."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Bakhönnun (reverse engineering)","description":"Við mælum slitinn eða ófáanlegan hlut, gerum líkan af honum og prentum nýjan."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Frágangur og samsetning","description":"Slípun, frágangur og samsetning, svo hluturinn komi tilbúinn til notkunar."}}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Hvað kostar þetta?","acceptedAnswer":{"@type":"Answer","text":"Það fer eftir stærð, efni og prenttíma. Sendu skrána eða lýsingu og þú færð yfirleitt verð innan 1–2 virkra daga."}},{"@type":"Question","name":"Ég á bara hugmynd eða bilaðan hlut. Er það nóg?","acceptedAnswer":{"@type":"Answer","text":"Já. Við gerum líkan eftir skissu, teikningu, lýsingu eða hlutnum sjálfum og prentum það síðan."}},{"@type":"Question","name":"Hvaða skrár takið þið við?","acceptedAnswer":{"@type":"Answer","text":"Til prentunar: .STL, .OBJ eða .STEP. Ekkert líkan ennþá? Sendu skissu, teikningu (PDF) eða ljósmynd (JPG) og við gerum líkanið."}},{"@type":"Question","name":"Hvernig panta ég?","acceptedAnswer":{"@type":"Answer","text":"Notaðu eyðublaðið á þessari síðu, sendu póst á contact@unltd.lv eða hringdu í +371 26282737. Segðu okkur hvað þig vantar og láttu skrá eða skissu fylgja ef þú átt hana."}},{"@type":"Question","name":"Hversu fljótt fæ ég tilboð?","acceptedAnswer":{"@type":"Answer","text":"Yfirleitt innan 1–2 virkra daga."}},{"@type":"Question","name":"Hversu langan tíma tekur pöntun?","acceptedAnswer":{"@type":"Answer","text":"Hefðbundnar pantanir eru tilbúnar á 3–5 virkum dögum. Fyrir stærri verkefni semjum við um tímaáætlun saman."}},{"@type":"Question","name":"Hversu stór má hlutur vera?","acceptedAnswer":{"@type":"Answer","text":"Allt að 325 × 320 × 325 mm í einu stykki. Ef þig vantar stærra, hafðu samband og við skoðum möguleikana saman."}},{"@type":"Question","name":"Er hægt að sameina tvö efni eða liti í einum hlut?","acceptedAnswer":{"@type":"Answer","text":"Já. Prentarinn okkar er með tvo stúta, svo einn hlutur getur sameinað tvö efni eða liti, til dæmis stífan búk með mjúku gripi."}},{"@type":"Question","name":"Hvernig vel ég efni?","acceptedAnswer":{"@type":"Answer","text":"Við spyrjum hvar hluturinn verður notaður: álag, hitastig, raki, sveigjanleiki. Síðan mælum við með því sem hentar best, til dæmis PLA, PETG, ABS eða TPU."}}]}]</script>
@@ -100,7 +101,7 @@
   <div class="wrap">
     <div class="ro">
       <p class="ro-k" data-t="peek.now">Prentun í gangi</p>
-      <p class="ro-n" data-t="peek.name">Drónagrind</p>
+      <p class="ro-n" data-t="peek.name">Hlíf</p>
       <p class="ro-p"><b class="ro-pct">0%</b><span><span data-t="hud.layer">Lag</span> <b class="ro-now">0</b> / <b class="ro-all">0</b></span></p>
       <div class="ro-bar"><i></i></div>
     </div>
@@ -138,7 +139,7 @@
   <div class="wrap">
     <div class="ro">
       <p class="ro-k" data-t="peek.now">Prentun í gangi</p>
-      <p class="ro-n" data-t="peek.name">Drónagrind</p>
+      <p class="ro-n" data-t="peek.name">Hlíf</p>
       <p class="ro-p"><b class="ro-pct">0%</b><span><span data-t="hud.layer">Lag</span> <b class="ro-now">0</b> / <b class="ro-all">0</b></span></p>
       <div class="ro-bar"><i></i></div>
     </div>
@@ -178,7 +179,7 @@
   <div class="wrap">
     <div class="ro">
       <p class="ro-k" data-t="peek.now">Prentun í gangi</p>
-      <p class="ro-n" data-t="peek.name">Drónagrind</p>
+      <p class="ro-n" data-t="peek.name">Hlíf</p>
       <p class="ro-p"><b class="ro-pct">0%</b><span><span data-t="hud.layer">Lag</span> <b class="ro-now">0</b> / <b class="ro-all">0</b></span></p>
       <div class="ro-bar"><i></i></div>
     </div>
