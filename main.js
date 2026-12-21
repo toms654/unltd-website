@@ -747,7 +747,7 @@ if (tally && STATS_ENDPOINT && 'IntersectionObserver' in window) {
     if (!es.some(e => e.isIntersecting)) return;
     io.disconnect();
     // the Claude preview cannot reach Google, so its build carries a snapshot of the count (unltdPreviewStats); the real site never has one
-    fetch(STATS_ENDPOINT).then(r => r.json()).catch(() => self.unltdPreviewStats).then(d => {
+    (self.unltdPreviewStats ? Promise.resolve(self.unltdPreviewStats) : fetch(STATS_ENDPOINT).then(r => r.json())).then(d => {
       const n = Math.round(Number(d && d.printed));
       if (!(n > 0)) return;
       const out = $('tally-n'), fmt = v => Math.round(v).toLocaleString(root.lang || 'en');
