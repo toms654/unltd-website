@@ -86,6 +86,9 @@ const template = fs.readFileSync(path.join(__dirname, 'src/template.html'), 'utf
 const used = new Set([...template.matchAll(/data-t[pa]?="([^"]+)"/g)].map(m => m[1]));
 Object.values(blocks).forEach(b => [...b.matchAll(/data-t="([^"]+)"/g)].forEach(m => used.add(m[1])));
 
+// The Claude preview cannot reach the stats web app: PREVIEW_PRINTED=<count> node build.js gives it a snapshot to show.
+const PREVIEW_PRINTED = Math.round(Number(process.env.PREVIEW_PRINTED) || 0);
+
 function page(lang, { preview = false } = {}) {
   const dict = { ...T[lang], addr: ADDRESS + (T[lang].country ? ', ' + T[lang].country : '') };
   const t = k => { if (!(k in dict)) throw new Error('unknown text key ' + k); return dict[k]; };
@@ -115,7 +118,7 @@ function page(lang, { preview = false } = {}) {
     langlinks: LANGS.map(([c, n]) => `<li><a href="${root}${c === 'en' ? '' : c + '/'}" hreflang="${hl(c)}" lang="${hl(c)}" data-lang="${c}">${n}</a></li>`).join(''),
     strings: JSON.stringify(Object.fromEntries(JS_KEYS.map(k => [k, nb(t(k))]))).replace(/</g, '\\u003c'),
     previewmeta: preview ? `<meta name="claude:search" content="Website of a 3D printing and prototyping workshop in Latvia. One of the workshop's own part designs, a housing, prints layer by layer as the visitor scrolls, and each section builds up in layers. Visitors can drop a 3D file to see it print and get its size, pick materials by need, and request a quote. Dark graphite page with a filament-orange accent, in eight languages.">\n` : '',
-    previewscript: preview ? HOT + '\n' : '',
+    previewscript: preview ? HOT + '\n' + (PREVIEW_PRINTED > 0 ? `<script>self.unltdPreviewStats={printed:${PREVIEW_PRINTED}}</script>\n` : '') : '',
     analytics: !preview && CF_ANALYTICS_TOKEN ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: CF_ANALYTICS_TOKEN })}'></script>\n` : '',
     ...blocks
   };
