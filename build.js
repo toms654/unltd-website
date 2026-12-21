@@ -4,6 +4,8 @@ const fs = require('fs'), path = require('path');
 const { T, LANGS } = require('./src/i18n.js');
 
 const SITE = 'https://www.unltd.lv/';
+// Cloudflare Web Analytics site token (cookie-free visitor counts). Empty = no analytics script on the pages.
+const CF_ANALYTICS_TOKEN = '';
 const ADDRESS = 'Brīvības iela 113, Liepāja';
 const LOCALE = { en: 'en_GB', lv: 'lv_LV', sv: 'sv_SE', no: 'nb_NO', da: 'da_DK', fi: 'fi_FI', is: 'is_IS', uk: 'uk_UA' };
 const HREFLANG = { no: 'nb' };
@@ -112,6 +114,7 @@ function page(lang, { preview = false } = {}) {
     strings: JSON.stringify(Object.fromEntries(JS_KEYS.map(k => [k, nb(t(k))]))).replace(/</g, '\\u003c'),
     previewmeta: preview ? `<meta name="claude:search" content="Website of a 3D printing and prototyping workshop in Latvia. An organic drone frame prints layer by layer as the visitor scrolls, and each section builds up in layers. Visitors can drop a 3D file to see it print and get its size, pick materials by need, and request a quote. Dark graphite page with a filament-orange accent, in eight languages.">\n` : '',
     previewscript: preview ? HOT + '\n' : '',
+    analytics: !preview && CF_ANALYTICS_TOKEN ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: CF_ANALYTICS_TOKEN })}'></script>\n` : '',
     ...blocks
   };
   let html = template.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in vars)) throw new Error('unknown template slot ' + k); return vars[k]; });
