@@ -189,7 +189,7 @@ function measure() {
 }
 
 /* ---------- background part: one of our own designs, printed in place ---------- */
-// The part comes from a real STL file. tools/part-layers.py slices it ahead of time into part.bin: the outlines of
+// The part comes from a real STL file. tools/part-layers.py slices it ahead of time into part.json: the outlines of
 // every layer, so the browser only draws. The print starts on the floor and rises layer by layer while the page scrolls.
 // Nothing is redrawn that has not changed:
 //   cache  = all layers printed so far, lit from the upper left, with checkpoints behind it so scrolling back up is cheap too
@@ -208,19 +208,18 @@ $('layerAll').textContent = L;
 D.querySelectorAll('.ro-all').forEach(el => { el.textContent = L; });
 
 const TAU = Math.PI * 2, TILT = 0.55, PAD = 26, PLATE = 1.13;
-let ZS = 0;                       // height of the finished part on screen, in part radii (from part.bin)
+let ZS = 0;                       // height of the finished part on screen, in part radii (from part.json)
 let src = null;                   // the sliced layers: per layer its outlines, x and y in part radii, y towards the viewer
-// part.bin (see tools/part-layers.py), little-endian int16: layer count, height x 10000, then per layer the number of
-// outlines and per outline its point count and points x 30000. Solids first, the largest leading, then the holes.
-const partReady = fetch(asset('part.bin')).then(r => (r.ok ? r.arrayBuffer() : Promise.reject())).then(buf => {
-  const a = new Int16Array(buf), n = a[0], out = [];
-  let i = 2;
-  for (let k = 0; k < n; k++) {
-    const cs = [];
-    for (let m = a[i++]; m > 0; m--) { const p = a[i++]; cs.push(Float32Array.from(a.subarray(i, i + 2 * p), v => v / 30000)); i += 2 * p; }
-    out.push(cs);
-  }
-  ZS = a[1] / 10000; src = out;
+// part.json (see tools/part-layers.py): [layer count, height x 10000, layers]. A layer is a list of outlines, solids
+// first with the largest leading, then holes; an outline is its first point and then steps to each next one, x 10000.
+const partReady = fetch(asset('part.json')).then(r => (r.ok ? r.json() : Promise.reject())).then(([, h, ls]) => {
+  src = ls.map(cs => cs.map(c => {
+    const p = new Float32Array(c.length);
+    let x = 0, y = 0;
+    for (let i = 0; i < c.length; i += 2) { x += c[i]; y += c[i + 1]; p[i] = x / 10000; p[i + 1] = y / 10000; }
+    return p;
+  }));
+  ZS = h / 10000;
 }).catch(() => {});
 
 // the outlines of layer k, with their areas: positive for solids, negative for holes
@@ -235,7 +234,7 @@ function slice(k) {
 }
 const layers = new Array(L);       // computed when the print first reaches them
 const layer = k => layers[k] || (layers[k] = Object.assign(slice(k), { gen: -1, path: null, walls: null, bins: null, flat: -1 }));
-// a layer whose top stays in view over a wide area: the top of the motor mounts, and the last layer
+// a layer whose top stays in view over a wide area: where the part steps in (the top of the floor), and the last layer
 const flat = k => { const l = layer(k); if (l.flat < 0) l.flat = k === L - 1 || l.area - layer(k + 1).area > 0.03 ? 1 : 0; return l.flat; };
 
 let geo = null, gen = 0, dpr = 1, pageP = reduce ? 1 : 0, intro = reduce ? 1 : 0;

@@ -105,7 +105,7 @@ function page(lang, { preview = false } = {}) {
     mainEntity: FAQ_ORDER.map(i => ({ '@type': 'Question', name: t(`faq.${i}.q`), acceptedAnswer: { '@type': 'Answer', text: t(`faq.${i}.a`) } }))
   }];
   const preloads = ['grotesk-latin', 'inter-latin', 'inter-lv', ...(lang === 'lv' ? ['grotesk-lv'] : []), ...(lang === 'uk' ? ['inter-cyrillic'] : [])]
-    .map(f => `<link rel="preload" href="${root}fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).concat(`<link rel="preload" href="${root}part.bin" as="fetch" crossorigin>`).join('\n');
+    .map(f => `<link rel="preload" href="${root}fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).concat(`<link rel="preload" href="${root}part.json" as="fetch" crossorigin>`).join('\n');
   const vars = {
     lang, root, site: SITE, matcount: mats.length, title: esc(t('title')), desc: esc(t('desc')), ogalt: esc(t('hero.h1')), url: urlOf(lang), locale: LOCALE[lang], preloads,
     alternates: LANGS.map(([c]) => `<link rel="alternate" hreflang="${hl(c)}" href="${urlOf(c)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${SITE}">`,
