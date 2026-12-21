@@ -54,6 +54,10 @@ A private link opens `/track/#<code>`. The code stands for one order, or for all
 - Order data never belongs in this repository. For local trials, `track/orders.test.js` (ignored by git) can define test orders as `window.TRACK_TEST`; load it before `track.js`.
 - The texts are in English and Latvian inside `track.js` for now.
 
+## Parts printed this year (`#tally`)
+
+The About section shows how many parts were printed this year. `main.js` (`STATS_ENDPOINT`) asks the order status web app for `?stats=1` when the section comes near, and the web app answers `{ "year": 2026, "printed": 732 }`: the sum of the "izgatavots" column of every customer tab in the production sheet, from the start of the year. Only that one number leaves the sheet. If the answer has no count above 0 (or there is no JavaScript), the counter stays hidden, so the page never shows a made-up number. This is the only request the home page makes to Google.
+
 ## Languages
 
 English is the default at `/`. A visitor whose browser is set to one of the other seven languages gets that language automatically on the home page; the choice in the menu is remembered. Every language also has its own address (`/lv/`, `/sv/` and so on) with `hreflang` links for search engines.

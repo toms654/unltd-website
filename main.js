@@ -854,6 +854,34 @@ form.addEventListener('submit', e => {
     .then(() => { sendBtn.disabled = false; say(sendBtn, 'form.send'); });
 });
 
+// parts printed this year: one number from the production sheet (the order status web app, ?stats=1).
+// Asked for only when the section comes near; nothing is shown unless the answer has a real count.
+const STATS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxkeJ687fth1RhRHx93MB2awl7ufBcRsbbywlW4IFT6e2QFsSjmsRQA8fCpKT6R1AsnAQ/exec?stats=1';
+const tally = $('tally');
+if (tally && STATS_ENDPOINT && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting)) return;
+    io.disconnect();
+    fetch(STATS_ENDPOINT).then(r => r.json()).then(d => {
+      const n = Math.round(Number(d && d.printed));
+      if (!(n > 0)) return;
+      const out = $('tally-n'), fmt = v => Math.round(v).toLocaleString(root.lang || 'en');
+      tally.hidden = false;
+      relayout();
+      if (reduce) { out.textContent = fmt(n); return; }
+      const run = new IntersectionObserver(es => {   // count up once the number itself is in view
+        if (!es.some(e => e.isIntersecting)) return;
+        run.disconnect();
+        const t0 = performance.now();
+        const step = now => { const k = clamp((now - t0) / 1800); out.textContent = fmt(n * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      }, { threshold: 0.6 });
+      run.observe(out);
+    }).catch(() => {});
+  }, { rootMargin: '300px 0px' });
+  io.observe($('about'));
+}
+
 // first visit in another language: swap the text before the page is shown
 if (root.dataset.want) setLang(root.dataset.want, false); else root.classList.remove('lang-wait');
 })();
