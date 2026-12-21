@@ -5,7 +5,7 @@ const { T, LANGS } = require('./src/i18n.js');
 
 const SITE = 'https://www.unltd.lv/';
 // Cloudflare Web Analytics site token (cookie-free visitor counts). Empty = no analytics script on the pages.
-const CF_ANALYTICS_TOKEN = '';
+const CF_ANALYTICS_TOKEN = 'e186b67466d3406ba660b3a98b1ccdb2';
 const ADDRESS = 'Brīvības iela 113, Liepāja';
 const LOCALE = { en: 'en_GB', lv: 'lv_LV', sv: 'sv_SE', no: 'nb_NO', da: 'da_DK', fi: 'fi_FI', is: 'is_IS', uk: 'uk_UA' };
 const HREFLANG = { no: 'nb' };
