@@ -6,7 +6,7 @@
   'use strict';
 
   // The web address that answers "?code=…" with { customer, orders: [...] } as JSON. Empty = sample order only.
-  const TRACK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxkeJ687fth1RhRHx93MB2awl7ufBcRsbbywlW4IFT6e2QFsSjmsRQA8fCpKT6R1AsnAQ/exec';
+  const TRACK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzMSL9vSMhvmPmVl75ZCWZZX5PVKD4LB_Zmz3jhlOC3T_okoWxQWA9huyd_OUE4ZgcE-A/exec';
 
   const STAGES = ['received', 'confirmed', 'queued', 'printing', 'finishing', 'ready', 'done'];
   const HAND = ['pickup', 'parcel', 'bring'];            // how the order reaches the customer

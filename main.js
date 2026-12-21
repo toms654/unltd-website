@@ -856,7 +856,7 @@ form.addEventListener('submit', e => {
 
 // parts printed this year: one number from the production sheet (the order status web app, ?stats=1).
 // Asked for only when the section comes near; nothing is shown unless the answer has a real count.
-const STATS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxkeJ687fth1RhRHx93MB2awl7ufBcRsbbywlW4IFT6e2QFsSjmsRQA8fCpKT6R1AsnAQ/exec?stats=1';
+const STATS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzMSL9vSMhvmPmVl75ZCWZZX5PVKD4LB_Zmz3jhlOC3T_okoWxQWA9huyd_OUE4ZgcE-A/exec?stats=1';
 const tally = $('tally');
 if (tally && STATS_ENDPOINT && 'IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => {
